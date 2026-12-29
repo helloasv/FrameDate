@@ -3,6 +3,15 @@ import UIKit
 
 /// Supply the signed civil-day distance to the target, before inclusive-count adjustments.
 enum PhotoRevealProgress {
+    // Keep both endpoints readable even when SwiftUI skips intermediate frames.
+    static let initialHold = 0.65
+    static let duration = 7.0
+    static let total = initialHold + duration + 1.4
+
+    static func preview(at elapsed: TimeInterval) -> Double {
+        min(1, max(0, (elapsed - initialHold) / duration))
+    }
+
     static func progress(days: Int) -> Double {
         1 - Double(min(365, max(0, days))) / 365
     }
@@ -20,7 +29,7 @@ struct RevealingPhoto: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayedProgress: Double
     @State private var appeared = false
-    @State private var previewing = false
+    @State private var previewStart: Date?
     @State private var lastPreviewID = 0
 
     init(image: UIImage, days: Int, compact: Bool = false, previewID: Int = 0) {
@@ -44,8 +53,17 @@ struct RevealingPhoto: View {
                 if compact {
                     PhotoRevealSurface(image: image, progress: progress, width: width, height: height)
                 } else {
-                    PhotoRevealSurface(image: image, progress: displayedProgress, width: width, height: height, previewing: previewing)
-                        .task(id: request) { await updatePresentation() }
+                    ZStack {
+                        if let start = previewStart {
+                            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+                                let amount = PhotoRevealProgress.preview(at: timeline.date.timeIntervalSince(start))
+                                PhotoRevealSurface(image: image, progress: amount, width: width, height: height, previewing: true)
+                            }
+                        } else {
+                            PhotoRevealSurface(image: image, progress: displayedProgress, width: width, height: height)
+                        }
+                    }
+                    .task(id: request) { await updatePresentation() }
                 }
             }
             .frame(width: width, height: height)
@@ -56,7 +74,7 @@ struct RevealingPhoto: View {
     }
 
     @MainActor private func updatePresentation() async {
-        previewing = false
+        previewStart = nil
         guard !reduceMotion else {
             setImmediately(progress)
             lastPreviewID = previewID
@@ -66,13 +84,12 @@ struct RevealingPhoto: View {
         if previewID > 0 && previewID != lastPreviewID {
             lastPreviewID = previewID
             appeared = true
-            previewing = true
-            setImmediately(0)
-            // Yield one frame before starting the full, user-requested reveal.
-            do { try await Task.sleep(for: .milliseconds(40)) } catch { return }
-            withAnimation(.linear(duration: 7)) { displayedProgress = 1 }
-            do { try await Task.sleep(for: .milliseconds(7860)) } catch { return }
-            previewing = false
+            setImmediately(1)
+            previewStart = Date()
+            do { try await Task.sleep(for: .seconds(PhotoRevealProgress.total)) } catch { return }
+            previewStart = nil
+            await Task.yield()
+            guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 0.65)) { displayedProgress = progress }
         } else {
             if !appeared {

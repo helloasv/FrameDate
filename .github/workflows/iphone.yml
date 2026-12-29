@@ -128,7 +128,7 @@ jobs:
             var frames = 0
             while stream.copyNextSampleBuffer() != nil { frames += 1 }
             print("Movie samples", frames, "seconds", asset.duration.seconds)
-            if frames < 8 || asset.duration.seconds < 6 { exit(1) }
+            if reader.status != .completed || frames < 8 || asset.duration.seconds < 8 { exit(1) }
           SWIFT
             xcrun swift "$RUNNER_TEMP/verify.swift" "$movie"
             cp "$movie" results/native/reveal.mp4

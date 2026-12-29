@@ -8,6 +8,15 @@ final class PhotoRevealTests: XCTestCase {
         XCTAssertEqual(PhotoRevealProgress.progress(days: -1), 1)
     }
 
+    func testPreviewHoldAndProgressEvenWhenFramesAreSkipped() {
+        XCTAssertEqual(PhotoRevealProgress.preview(at: -1), 0)
+        XCTAssertEqual(PhotoRevealProgress.preview(at: 0.5), 0)
+        XCTAssertEqual(PhotoRevealProgress.preview(at: 4.15), 0.5, accuracy: 1e-9)
+        XCTAssertEqual(PhotoRevealProgress.preview(at: 7.75), 1)
+        XCTAssertEqual(PhotoRevealProgress.preview(at: PhotoRevealProgress.total - 0.1), 1)
+        XCTAssertEqual(PhotoRevealProgress.preview(at: 98), 1)
+    }
+
     func testDatesOutsideRevealYearStayBounded() {
         XCTAssertEqual(PhotoRevealProgress.progress(days: Int.max), 0)
         XCTAssertEqual(PhotoRevealProgress.progress(days: Int.min), 1)
