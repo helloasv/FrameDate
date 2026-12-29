@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import FrameDate
 
 final class DateTests: XCTestCase {
@@ -35,6 +36,11 @@ final class DateTests: XCTestCase {
         let catalog = try Catalog.validated(Data(contentsOf: url))
         XCTAssertFalse(catalog.cards.isEmpty)
         for index in 0...7 { XCTAssertNotNil(Artwork.image(index), "art \(index)") }
+        for (file, postScript) in [("DayInk", "DayInk-Regular"), ("DayNote", "DayNote-Regular"), ("DayLatin", "DayLatin-Regular")] {
+            XCTAssertNotNil(appBundle.url(forResource: file, withExtension: "ttf"), file)
+            XCTAssertNotNil(UIFont(name: postScript, size: 20), "Font registration: \(postScript)")
+        }
+        XCTAssertNotNil(appBundle.url(forResource: "Notices", withExtension: "txt"))
     }
     func testSharedCivilDateCases() throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "date-cases", withExtension: "json"))

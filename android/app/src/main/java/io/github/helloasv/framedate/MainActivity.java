@@ -877,6 +877,29 @@ public class MainActivity extends Activity {
   }
 
   class DailyArt extends View {
+    private static final Map<String, Typeface> HAND_FONTS = new HashMap<>();
+
+    Typeface handwriting(String name) {
+      synchronized (HAND_FONTS) {
+        Typeface cached = HAND_FONTS.get(name);
+        if (cached != null) return cached;
+        Typeface face;
+        try {
+          face = Typeface.createFromAsset(getContext().getAssets(), "fonts/" + name + ".ttf");
+        } catch (RuntimeException missingFont) {
+          face = Typeface.create("serif", Typeface.NORMAL);
+        }
+        HAND_FONTS.put(name, face);
+        return face;
+      }
+    }
+
+    Typeface verseFace() {
+      if (en) return handwriting("DayLatin");
+      int artwork = card.optInt("art");
+      return handwriting(artwork == 0 || artwork == 2 ? "DayInk" : "DayNote");
+    }
+
     final JSONObject card;
     final LocalDate day;
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -951,8 +974,19 @@ public class MainActivity extends Activity {
     void originalText(Canvas canvas, String original, RectF bounds) {
       android.text.TextPaint text = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
       text.setColor(INK);
-      text.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+
       String language = card.optString("lang", "").toLowerCase(Locale.ROOT).split("[-_]")[0];
+      boolean latin =
+          original.codePoints().anyMatch(Character::isLetter)
+              && original
+                  .codePoints()
+                  .filter(Character::isLetter)
+                  .allMatch(
+                      code -> Character.UnicodeScript.of(code) == Character.UnicodeScript.LATIN);
+      text.setTypeface(
+          latin && !language.equals("fa") && !language.equals("ja")
+              ? handwriting("DayLatin")
+              : Typeface.create("serif", Typeface.NORMAL));
       boolean rtl = Arrays.asList("ar", "fa", "he", "ur", "ps", "yi").contains(language);
       android.text.StaticLayout layout;
       float size = 14;
@@ -988,7 +1022,7 @@ public class MainActivity extends Activity {
         columns[0] = Arrays.copyOfRange(all, 0, midpoint);
         columns[1] = Arrays.copyOfRange(all, midpoint, all.length);
       }
-      paint.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+      paint.setTypeface(handwriting("DayInk"));
       int rows = Math.max(1, Math.max(columns[0].length, columns[1].length));
       float size = Math.min(19, 156f / rows / 1.18f);
       paint.setTextSize(size);
@@ -1095,13 +1129,7 @@ public class MainActivity extends Activity {
           // The upper-left sky is the artwork's clear area, away from the cat.
           verseBounds = new RectF(23, 158, layout.contains("vertical") ? 144 : 218, 229);
         }
-        horizontal(
-            canvas,
-            body,
-            verseBounds,
-            en ? 14 : 18,
-            INK,
-            Typeface.create("serif", en ? Typeface.ITALIC : Typeface.NORMAL));
+        horizontal(canvas, body, verseBounds, en ? 16 : 18, INK, verseFace());
         seal(canvas, 301, bottom ? 329 : 158);
       }
       canvas.restore();

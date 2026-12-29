@@ -31,7 +31,7 @@ struct DailyView: View {
                         VStack(alignment: .leading, spacing: 7) {
                             Text(card.lang.map { Locale.current.localizedString(forLanguageCode: $0) ?? $0 } ?? "原文")
                                 .font(.system(size: 10, weight: .medium)).tracking(2).foregroundStyle(Color(red: 0.72, green: 0.19, blue: 0.14))
-                            Text(original).font(.system(size: 20, design: .serif)).italic().lineSpacing(6)
+                            Text(original).font(originalFont(card)).lineSpacing(6)
                                 .frame(maxWidth: .infinity, alignment: card.originalIsRTL ? .trailing : .leading)
                                 .environment(\.layoutDirection, card.originalIsRTL ? .rightToLeft : .leftToRight)
                         }.padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -39,11 +39,11 @@ struct DailyView: View {
                             .overlay(alignment: .leading) { Rectangle().fill(Color(red: 0.72, green: 0.19, blue: 0.14).opacity(0.6)).frame(width: 2) }
                     }
                     Text(card.by).font(.system(.caption, design: .serif)).foregroundStyle(Color.ink.opacity(0.72)).accessibilityHidden(true)
-                    if let aside = card.aside, !aside.isEmpty { Text(aside).font(.system(.footnote, design: .serif)).lineSpacing(5).foregroundStyle(Color.ink.opacity(0.72)) }
+                    if let aside = card.aside, !aside.isEmpty { Text(aside).font(.custom("DayNote-Regular", size: 19, relativeTo: .body)).lineSpacing(5).foregroundStyle(Color.ink.opacity(0.72)) }
                     Text("小毛 · 日帧").font(.system(.caption, design: .serif)).frame(maxWidth: .infinity, alignment: .trailing)
                     Divider()
                     if let fact = store.catalog.fact(day: day, preferences: store.archive.preferences) { Text("\(fact.name) · \(fact.kind.localizedKind)").font(.footnote) }
-                }.padding(24).foregroundStyle(Color.ink).environment(\.colorScheme, .light)
+                }.padding(16).foregroundStyle(Color.ink).environment(\.colorScheme, .light)
                     .environment(\.calendar, store.archive.preferences.calendar).environment(\.timeZone, store.archive.preferences.zone)
                     .background(.white, in: RoundedRectangle(cornerRadius: 7)).shadow(color: .black.opacity(0.15), radius: 3, y: 5)
                 HStack {
@@ -51,8 +51,14 @@ struct DailyView: View {
                     Spacer(); Button("今天") { offset = 0 }; Spacer()
                     Button { offset += 1 } label: { Image(systemName: "chevron.right") }.accessibilityLabel("后一天")
                 }.buttonStyle(.bordered).padding(.horizontal, 12)
-            }.padding(23)
+            }.padding(16)
         }.background(Color.surface).foregroundStyle(Color.ink).navigationTitle("小毛日签").navigationBarTitleDisplayMode(.inline)
+    }
+    private func originalFont(_ card: DailyCard) -> Font {
+        let language = (card.lang ?? "").split(separator: "-").first.map(String.init) ?? ""
+        if ["fa", "ja", "ar", "he", "ur", "ps"].contains(language) { return .system(size: 20, design: .serif) }
+        if language == "zh" { return .custom("DayNote-Regular", size: 21, relativeTo: .body) }
+        return .custom("DayLatin-Regular", size: 23, relativeTo: .body)
     }
 }
 
@@ -77,12 +83,13 @@ private struct WatercolorVerse: View {
                 LinearGradient(stops: [.init(color: paper.opacity(0.94), location: 0), .init(color: paper.opacity(0.72), location: 0.23), .init(color: paper.opacity(0), location: 0.49)], startPoint: .leading, endPoint: .trailing)
                 VStack(alignment: .center, spacing: 9) {
                     let longest = max(columns.map(\.count).max() ?? 1, 1)
-                    let fontSize = min(21, size.height * 0.64 / CGFloat(longest))
+                    let lineRatio = (UIFont(name: "DayInk-Regular", size: 22)?.lineHeight ?? 27) / 22
+                    let fontSize = min(24, size.height * 0.68 / (CGFloat(longest) * lineRatio))
                     HStack(alignment: .top, spacing: 10) {
                         ForEach(Array(columns.reversed().enumerated()), id: \.offset) { _, line in
-                            VStack(spacing: 1) {
+                            VStack(spacing: 0) {
                                 ForEach(Array(line.enumerated()), id: \.offset) { _, character in
-                                    Text(String(character)).font(.system(size: fontSize, design: .serif))
+                                    Text(String(character)).font(.custom("DayInk-Regular", fixedSize: fontSize))
                                 }
                             }
                         }
@@ -99,9 +106,9 @@ private struct WatercolorVerse: View {
                     .frame(maxHeight: .infinity, alignment: bottom ? .bottom : .top)
                 VStack(alignment: .leading, spacing: 7) {
                     if english {
-                        Text(card.en).font(.system(size: min(18, size.width * 0.059), design: .serif)).italic().lineSpacing(3)
+                        Text(card.en).font(.custom("DayLatin-Regular", fixedSize: min(23, size.width * 0.073))).lineSpacing(2)
                     } else {
-                        Text(card.zh).font(.system(size: min(22, size.width * 0.068), design: .serif)).lineSpacing(5)
+                        Text(card.zh).font(.custom([0, 2].contains(card.art) ? "DayInk-Regular" : "DayNote-Regular", fixedSize: min(25, size.width * 0.078))).lineSpacing(4)
                     }
                     seal(fontSize: 10)
                 }.foregroundStyle(Color.ink).minimumScaleFactor(0.75)

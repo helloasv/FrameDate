@@ -25,6 +25,14 @@ targets:
         buildPhase: resources
       - path: ../shared/catalog.json
         buildPhase: resources
+      - path: ../shared/fonts/DayInk.ttf
+        buildPhase: resources
+      - path: ../shared/fonts/DayNote.ttf
+        buildPhase: resources
+      - path: ../shared/fonts/DayLatin.ttf
+        buildPhase: resources
+      - path: ../shared/fonts/Notices.txt
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.helloasv.FrameDate
@@ -39,6 +47,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: io.github.helloasv.FrameDate
             CFBundleURLSchemes: [framedate]
+        UIAppFonts: [DayInk.ttf, DayNote.ttf, DayLatin.ttf]
     entitlements:
       path: App/FrameDate.entitlements
       properties:
@@ -59,6 +68,14 @@ targets:
         buildPhase: resources
       - path: ../shared/catalog.json
         buildPhase: resources
+      - path: ../shared/fonts/DayInk.ttf
+        buildPhase: resources
+      - path: ../shared/fonts/DayNote.ttf
+        buildPhase: resources
+      - path: ../shared/fonts/DayLatin.ttf
+        buildPhase: resources
+      - path: ../shared/fonts/Notices.txt
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.helloasv.FrameDate.Widget
@@ -70,6 +87,7 @@ targets:
       properties:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts: [DayInk.ttf, DayNote.ttf, DayLatin.ttf]
     entitlements:
       path: Widget/FrameDateWidget.entitlements
       properties:

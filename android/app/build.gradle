@@ -8,7 +8,7 @@ android {
  sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/catalogAssets')
 }
 tasks.register('copyCatalog', Copy) {
- from('../../shared') { include 'catalog.json', 'season.webp' }
+ from('../../shared') { include 'catalog.json', 'season.webp', 'fonts/DayInk.ttf', 'fonts/DayNote.ttf', 'fonts/DayLatin.ttf', 'fonts/Notices.txt' }
  from('../../prototype/media') { include 'poetry.webp', 'sunrise.jpg' }
  into layout.buildDirectory.dir('generated/catalogAssets')
 }

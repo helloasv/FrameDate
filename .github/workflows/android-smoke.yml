@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/android-smoke.yml
       - .github/scripts/emulator.py
+      - shared/fonts/*.ttf
 permissions:
   contents: read
 jobs:
