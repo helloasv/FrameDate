@@ -3,6 +3,7 @@ import copy
 import datetime as dt
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -75,9 +76,6 @@ class ReleaseChecks(unittest.TestCase):
 
     def test_spec_only_adds_manual_signing(self):
         original = (release.ROOT / "ios/project.yml").read_text(encoding="utf-8")
-        # Fixture does not depend on whether the parallel release version edit has landed.
-        original = original.replace("CURRENT_PROJECT_VERSION: 1\n", "CURRENT_PROJECT_VERSION: 2\n")
-        original = original.replace("MARKETING_VERSION: 0.1.0\n", "MARKETING_VERSION: 1.0.0\n")
         configured = release.isolated_spec(original, TEAM, "app-profile", "widget-profile")
         self.assertEqual(configured.count("CODE_SIGN_STYLE: Manual"), 2)
         for uuid in ("app-profile", "widget-profile"):
@@ -89,6 +87,29 @@ class ReleaseChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.isolated_spec(original.replace("MARKETING_VERSION: 1.0.0", "MARKETING_VERSION: 0.1.0"),
                                   TEAM, "app-profile", "widget-profile")
+
+    def test_snapshot_contains_every_normal_project_source(self):
+        original_spec = (release.ROOT / "ios/project.yml").read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory)
+            spec = release.stage_snapshot(snapshot, TEAM, "app-profile", "widget-profile")
+            # Source entries are the required files/directories XcodeGen resolves even
+            # when archiving only the app scheme (including the test fixture).
+            paths = re.findall(r"(?m)^\s+- path: (.+)$", original_spec.decode("utf-8"))
+            self.assertIn("../tests/date-cases.json", paths)
+            self.assertTrue(paths)
+            for relative in paths:
+                with self.subTest(path=relative):
+                    source = release.ROOT / "ios" / relative
+                    staged = spec.parent / relative
+                    self.assertTrue(staged.exists(), "Missing staged XcodeGen source: " + relative)
+                    files = source.rglob("*") if source.is_dir() else [source]
+                    for file in files:
+                        if file.is_file():
+                            target = staged / file.relative_to(source) if source.is_dir() else staged
+                            self.assertEqual(target.read_bytes(), file.read_bytes())
+            self.assertEqual((release.ROOT / "ios/project.yml").read_bytes(), original_spec)
+            self.assertEqual(spec.read_text(encoding="utf-8").count("CODE_SIGN_STYLE: Manual"), 2)
 
     def test_unsafe_ipa_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -26,6 +26,10 @@ python3 tools/ios-release.py archive \
 
 正常 `ios/project.yml` 本身必须声明 1.0.0 和 2。脚本不改版本、不增加截图源码、不改原工作区；在临时副本中仅加入用户传入的手动签名配置，再由 XcodeGen 生成工程。原有编辑和艺术素材会保留。描述文件若尚未安装，会暂存到用户 Provisioning Profiles 目录，结束后仅移除本次新增的副本；不会替换已有同 UUID 文件。正常异常退出会清理，强制终止或断电可能留下临时目录或 profile，需手动核对清理。
 
+临时副本包含正常工程引用的 iOS 源码、共享资源、两张外部图片以及 `tests/date-cases.json`；XcodeGen 生成正常工程时也会解析测试目标的资源路径，即使本次只归档应用。Linux CI 运行可移植 Python 测试，按实际 `ios/project.yml` 的每个 source 路径核对暂存文件与原文件一致；这不替代 Mac 上的 XcodeGen、归档或签名验证。
+
+脚本暂存描述文件到 `~/Library/MobileDevice/Provisioning Profiles`。[Apple 的 Xcode 16 发布说明](https://developer.apple.com/documentation/xcode-release-notes/xcode-16-release-notes)说明新版下载位置为 `~/Library/Developer/Xcode/UserData/Provisioning Profiles`，但仍加载旧位置的描述文件，因此此处保留原路径。
+
 归档先核验两份描述文件的 Team、显式 App ID、有效期、App Group 和 App Store 分发属性；随后用 `generic/platform=iOS`、Release 和正常 scheme 执行 `xcodebuild archive`。归档检查通过才执行 `-exportArchive`。导出固定使用 `destination=export`、`method=app-store-connect`、手动签名和关闭版本号自动管理；脚本会核对本机 `xcodebuild -help` 是否支持该 method，旧 Xcode 直接停止。
 
 输出包含 `FrameDate.xcarchive`、`export/*.ipa`、本地 `ExportOptions.plist`、`SHA256.txt` 和工具版本及 Git 状态记录 `Environment.txt`；只有 IPA 再次校验成功后才生成 `VERIFIED.txt`。其中归档、IPA 和导出参数含签名及 Team 信息，作为私人发布资料保管。任何一步失败都返回非零，目录可能保留供诊断的未完成产物；没有 `VERIFIED.txt` 的目录不能视为通过。重试应选择另一个新目录。请勿将整个目录提交进仓库。

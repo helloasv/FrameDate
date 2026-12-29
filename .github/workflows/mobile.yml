@@ -55,6 +55,8 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Check portable iOS archive staging and validation
+        run: python3 -m unittest discover -s tests -p 'ios_release_test.py'
       - run: node tools/catalog.cjs --check
       - run: npm run preview
   android:

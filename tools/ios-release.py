@@ -186,6 +186,22 @@ def isolated_spec(text, team, app_uuid, widget_uuid):
     return text
 
 
+def stage_snapshot(snapshot, team, app_uuid, widget_uuid):
+    """Stage the normal project and its external inputs without editing the checkout."""
+    shutil.copytree(ROOT / "ios", snapshot / "ios", ignore=shutil.ignore_patterns(
+        "*.xcodeproj", "*.xcworkspace", "build", "DerivedData", "xcuserdata"))
+    shutil.copytree(ROOT / "shared", snapshot / "shared")
+    for relative in ("prototype/media/sunrise.jpg", "prototype/media/poetry.webp",
+                     "tests/date-cases.json"):
+        target = snapshot / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / relative, target)
+    spec = snapshot / "ios/project.yml"
+    spec.write_text(isolated_spec(spec.read_text(encoding="utf-8"), team, app_uuid, widget_uuid),
+                    encoding="utf-8")
+    return spec
+
+
 def archive_release(args):
     output = args.output.resolve()
     require(not output.exists(), "Output path already exists; choose a new private directory")
@@ -222,15 +238,7 @@ def archive_release(args):
                 target.chmod(0o600)
         with tempfile.TemporaryDirectory(prefix="framedate-release-") as directory:
             snapshot = Path(directory)
-            shutil.copytree(ROOT / "ios", snapshot / "ios", ignore=shutil.ignore_patterns(
-                "*.xcodeproj", "*.xcworkspace", "build", "DerivedData", "xcuserdata"))
-            shutil.copytree(ROOT / "shared", snapshot / "shared")
-            (snapshot / "prototype/media").mkdir(parents=True)
-            for name in ("sunrise.jpg", "poetry.webp"):
-                shutil.copy2(ROOT / "prototype/media" / name, snapshot / "prototype/media" / name)
-            spec = snapshot / "ios/project.yml"
-            spec.write_text(isolated_spec(spec.read_text(encoding="utf-8"), args.team,
-                                          app_profile["UUID"], widget_profile["UUID"]), encoding="utf-8")
+            spec = stage_snapshot(snapshot, args.team, app_profile["UUID"], widget_profile["UUID"])
             run("xcodegen", "generate", "--spec", spec, "--project", snapshot / "ios")
             archived = output / "FrameDate.xcarchive"
             run("xcodebuild", "-project", snapshot / "ios/FrameDate.xcodeproj", "-scheme", "FrameDate",

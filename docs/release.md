@@ -1,6 +1,12 @@
 # 日帧 FrameDate 商店发布手册
 
-源码与官方规则核对日期为 2026-12-29。当前候选版本为 0.1.0，构建号为 1。本文提供执行清单，不表示已经签名、安装、上传或上架。项目入口为 [helloasv/FrameDate](https://github.com/helloasv/FrameDate)。网页原型、原生源码、设备安装、商店发行应分别记录证据。
+源码与官方规则核对日期为 2026-12-29。当前 iOS 源码候选为 **1.0.0 (2)**（`e2327eb`），Android 保持 **0.1.0 (1)**。本文提供执行清单，不表示已经签名、安装、上传或上架。项目入口为 [helloasv/FrameDate](https://github.com/helloasv/FrameDate)。网页原型、原生源码、设备安装、商店发行应分别记录证据。
+
+## 当前放行状态
+
+尚未开通 Apple Developer Program，运营主体待确定；未核实签名 Team、证书或描述文件，暂无有效签名 IPA、TestFlight 或上架版本。用户选择自有服务器托管 `date.thelinkfx.com`，拟用隐私 `https://date.thelinkfx.com/privacy/` 与公开支持 `https://date.thelinkfx.com/support/`；DNS、TLS、部署内容和公网移动访问尚未验证，不能作为已上线网站填写验收结果。v1 无账号，不建设登录 UI 或同步后端。未来可选同步见[架构预留](account-sync.md)。
+
+`e2327eb` 的源码变化含无纸面背景小组件、共享水彩裁切、照片边缘揭晓与主动预览、首页/详情/日签细化、应用内隐私支持和天气逐次确认、随包隐私清单及离线归档校验工具。旧 0.1.0 模拟器截图和未签名设备编译记录不证明本候选构建已通过。按[iOS 说明](../ios/README.md)重跑原生验证，再按[本机签名归档手册](ios-archive.md)执行；无会员或签名材料即停在签名前，不上传。
 
 ## 固定身份与构建
 
@@ -14,7 +20,7 @@
 | Android | Java 与 Views，最低 API 26，compileSdk 与 targetSdk 均为 36 |
 | Android applicationId | `io.github.helloasv.framedate` |
 | Android 工具链 | JDK 17，Gradle 8.11.1，AGP 8.9.2 |
-| 版本 | iOS 0.1.0 (1)，Android versionName 0.1.0 与 versionCode 1 |
+| 版本 | iOS 1.0.0 (2)，Android versionName 0.1.0 与 versionCode 1 |
 
 先在开发者后台核实这些标识可用且属于正确主体。iOS 主应用与扩展使用同一 Team 并开通同一 App Group。Android 发布配置尚未包含私钥。保管上传密钥与恢复资料，区分上传签名和 Play App Signing 的应用签名，禁止提交私钥、密码或个人账号资料。[Android 签名说明](https://developer.android.com/studio/publish/app-signing)
 
@@ -40,7 +46,7 @@
 | 数据 | CRUD、置顶排序、导入取消与替换、损坏与未来 schema、重复 ID、磁盘满、进程中断、升级与恢复，失败后原文件仍可取回 |
 | 照片与隐私 | 大图方向、D365 可辨人脸、D0 与正计时清晰、隐私同时隐藏标题和照片，通知与两个组件面同步 |
 | 系统 | 通知拒绝与撤销、09 时前后、长期不打开、重启、Doze、省电、强制停止后重开、跨日组件延迟与打开应用校正 |
-| 联网 | 断网首开、手动 GitHub 更新的成功/超限/损坏/失败、天气选择与告知、无后台自动请求、不上传事件照片心情 |
+| 联网 | 断网首开、手动 GitHub 更新的成功/超限/损坏/失败、天气选择、逐次确认与取消不请求、无后台自动请求、不上传事件照片心情 |
 | 可访问性 | 中英文、字体放大、VoiceOver/TalkBack、对比度与减少动态效果，主要流程无截断 |
 
 iOS 当前提醒只排最近 60 条未来 09 时事件，打开应用后续排。Android 使用每日非精确闹钟，不申请精确闹钟权限。小组件刷新由系统调度。iOS 当前无自动翻面动画，Android 中号由用户切换，D-1 与 D0 固定事件面。商店文案不得承诺秒级必达、自动翻面或全年 365 张独立插画。
@@ -51,11 +57,11 @@ iOS 当前提醒只排最近 60 条未来 09 时事件，打开应用后续排�
 
 以 [隐私与支持草稿](privacy.md) 为数据流底稿，检查最终二进制、权限、依赖和所有网络请求后再填写 Apple App Privacy 与 Google Data safety。无账号和无分析 SDK 不等于没有网络数据处理。可选天气发送用户所选城市的固定坐标，GitHub 内容下载及天气请求均暴露 IP。Open-Meteo 可能保留含 IP 与坐标的服务日志，不能把所有请求认定为仅瞬时处理。[Apple 隐私申报](https://developer.apple.com/app-store/app-privacy-details/)、[Google 数据安全](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) 与 [Open-Meteo 条款和隐私](https://open-meteo.com/en/terms)
 
-逐项审核城市坐标是否属于所选位置类型、IP 的用途与保留、收集和共享分类、可选性、第三方角色及例外条件。将结论和依据留在发布记录中，不能预先统一勾选“不收集”。审核 Apple 隐私清单与 required reason API，当前缺少清单不能解释为无需清单。[Apple 隐私清单](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)
+逐项审核城市坐标是否属于所选位置类型、IP 的用途与保留、收集和共享分类、可选性、第三方角色及例外条件。将结论和依据留在发布记录中，不能预先统一勾选“不收集”。审核 Apple 隐私清单与 required reason API，iOS 候选已加入应用与扩展的 PrivacyInfo.xcprivacy，须核对最终包、声明和实际 API；存在清单不代表已完成隐私审核。[Apple 隐私清单](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)
 
 天气数据署名为 Open-Meteo.com，采用 CC BY 4.0。当前免费端点限非商业用途。收费、广告、商业主体用途或调用量变化前核查授权与方案，不因应用免费就推定合规。不擅自购买服务或把服务密钥嵌入客户端。[Open-Meteo 使用条件](https://open-meteo.com/en/terms)
 
-发布前由所有者确定运营主体、隐私联系人和有效日期，将支持与隐私内容部署成稳定、公开、无需登录的 HTTPS 网页，实测移动浏览器可访问，再把真实 URL 写入后台。仓库 Markdown、设想中的 GitHub Pages 地址和未部署的网页都不算已经可用的网站。补全支持邮箱、分级、出口合规、内容授权、商店联系信息与审核说明。审核说明描述离线使用、照片选择、可选联网、备份差异、提醒和组件限制，无登录就不要编造演示账号。
+发布前由所有者确定运营主体、隐私联系人和有效日期，将支持与隐私内容部署成稳定、公开、无需登录的 HTTPS 网页，实测移动浏览器可访问，再把真实 URL 写入后台。拟用自托管域名须先完成 DNS、TLS、内容部署及无登录移动访问验证；仓库 Markdown 和未部署网页都不算已可用网站。补全支持邮箱、分级、出口合规、内容授权、商店联系信息与审核说明。审核说明描述离线使用、照片选择、可选联网、备份差异、提醒和组件限制，无登录就不要编造演示账号。
 
 中国大陆分发单独放行。由主体向平台及主管部门核实适用的 APP/ICP 备案、主体一致性、图文内容出版资质和其他分类要求，保留答复及材料。内置诗文、插画及其制作方式应如实说明，必要时核查合成内容标识和相关材料，不能因工具离线或免费推定豁免。Android 国内渠道另按各店现行要求核查，不以 Play 通过替代。材料未核定前不选择中国大陆地区。[Apple 中国大陆合规说明](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)
 

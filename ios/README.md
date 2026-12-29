@@ -1,6 +1,6 @@
 # 日帧 iOS 原生应用
 
-SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。版本 0.1.0 (1)。[GitHub macOS 构建与测试](https://github.com/helloasv/FrameDate/actions/runs/52456173286/job/162273819212) 已使用 Xcode 26.6 通过模拟器构建和 XCTest。生产签名、真机、TestFlight 和商店发行尚未验证。
+SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`e2327eb`）；Android 仍为 0.1.0 (1)。以下历史构建证据不代表此候选已通过验证。[GitHub macOS 构建与测试](https://github.com/helloasv/FrameDate/actions/runs/52456173286/job/162273819212) 已使用 Xcode 26.6 通过模拟器构建和 XCTest。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
 
 在 Mac 安装完整 Xcode 并完成首次启动，安装 XcodeGen（例如 `brew install xcodegen`）。在仓库根目录运行：
 
@@ -22,6 +22,14 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 - 截图工程只在 CI 临时生成。主应用与 Widget 各自加载样例，使用上海时区的 2027 年 2 月 6 日、虚构事件和随包素材。此流程不验证签名设备的 App Group 同步、真实通知或跨日刷新。禁止把截图构建交付给测试用户。
 - 正常工程仍由 `project.yml` 生成。[Mobile and catalog](../.github/workflows/mobile.yml) 单独编译通用 iOS 设备的未签名 Release，核对应用和扩展的日签资料和截图代码标识。这个产物无法直接安装或上传。
 
+### 1.0.0 (2) 候选变化与交付边界
+
+`e2327eb` 加入共享照片揭晓：D365 中央可辨表情，轻磨砂仅限边缘，D0 与过去日期全清晰。应用进入和日期变化时有轻过渡，详情可主动预览 D365→D0；遵守减少动态效果，WidgetKit 为当前日期的静态呈现。首页、详情与日签排版已调整，小组件移除纸面背景并复用共享水彩裁切；隐私和工作事件规则保留。
+
+设置新增中英文隐私、支持、许可来源与离线字体声明，版本从 Info.plist 读取；天气每次请求前确认 IP 与城市坐标用途。应用和扩展均随包包含 `PrivacyInfo.xcprivacy`，不表示已完成商店隐私审核。CI 新增版本、隐私清单与正常设备 Release 检查，签名归档工具只做本机导出，见[签名归档手册](../docs/ios-archive.md)。这些源码与测试入口不能代替新版本的实际构建证据。
+
+用户选择自有服务器域名 `date.thelinkfx.com`；拟用 `https://date.thelinkfx.com/privacy/` 与 `https://date.thelinkfx.com/support/`，DNS、TLS 和公网移动访问尚未验证。公开支持入口为站点，运营主体仍待确定。v1 无账号、登录或同步后端；未来边界见[可选账号与同步预留](../docs/account-sync.md)。
+
 ### 开发者配置
 
 用 Xcode 正常打开生成的 `FrameDate.xcodeproj`，选择 FrameDate scheme。设备验证需为应用与 Widget 扩展选择同一 Team、注册以下标识，并在两个 Target 启用 App Groups：
@@ -36,7 +44,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 数据为 schemaVersion 1 本地 JSON，序列化在主 actor，验证后原子写入共享容器；更新保留 `.backup`。重复 ID、损坏数据与未来版本会阻止自动写入，导出可取回原始文件。显式导入会保存带唯一后缀的导入前备份再替换。未实现旧 schema 迁移；未知 schema 一律拒绝。导出包含照片，需用户自行保管。系统备份与换机恢复尚待设备验收。
 
-「删除全部日子」同时清理应用容器中已知的自动备份和导入前备份，保留设置与日签资料；用户自行导出的文件与系统备份由用户管理。
+「删除全部日子」同时清理应用容器中已知的自动备份和导入前备份，保留偏好、心情、明日心愿、天气缓存与公共日签资料；用户自行导出的文件与系统备份由用户管理。
 
 公历日期持久化为 YYYY-MM-DD，按设备或指定时区计算今天。计数用 civil day 差，不除以 86400。年度重复包含当天、不会早于原始日期；闰日支持 2/28、3/1 和仅闰年。Tests 读取仓库相同的 25 组 date-cases.json，另测时区、存储校验与日签优先级。
 
@@ -48,6 +56,6 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 提醒为用户开启后请求权限，当日 09:00 的非重复系统日历通知，最多近期 60 条，显示排程数量与最晚日期。每次打开或修改后续排；年度事件不会无限自动续排。09:00 已过的当天不补发。长期不打开、权限撤销、跨时区、系统限制与真机投递需要验收。
 
-日签选择顺序：当天地区标记、个人当天事件、次日考试、手选心情、天气、日期指定、everyday；同类按自 1970-01-01 的公历天数 floorMod。三个注册版式为 vertical（红印与竖题）、bottom（底部题签）、sky（图内天空文字区）。手动在线更新只请求公开 catalog JSON，限制 1 MB、验证后缓存；不会上传日期/照片，断网保留最近有效内容。天气支持手动选择，另有用户点击的北京/上海/伦敦/纽约 Open-Meteo 今明预报，仅匹配预报日期，手选优先。没有 GPS，远端可见城市坐标与 IP；标注 CC BY 4.0、非商业预览，发行前核对服务使用条件。
+日签选择顺序：当天地区标记、个人当天事件、次日考试、手选心情、天气、日期指定、everyday；同类按自 1970-01-01 的公历天数 floorMod。三个注册版式为 vertical（红印与竖题）、bottom（底部题签）、sky（图内天空文字区）。手动在线更新只请求公开 catalog JSON，限制 1 MB、验证后缓存；不会上传日期/照片，断网保留最近有效内容。天气支持手动选择，另有用户点击的北京/上海/伦敦/纽约 Open-Meteo 今明预报，仅匹配预报日期，手选优先。没有 GPS，远端可见城市坐标与 IP；每次请求先确认，标注 CC BY 4.0；免费 API 限非商业使用，发行前核对授权。
 
 真机验收包括断网首开、照片方向与大图、Dynamic Type/VoiceOver、CRUD 与导入取消/失败、损坏与未来文件保护、系统时区切换、跨午夜、隐私同步、D365/D0/正计时清晰度、小号/中号组件、通知权限与排程、文件满/恢复、release 体积。未执行的项目不能视为通过。
