@@ -4,6 +4,21 @@ const assert = require('node:assert/strict');
 const c = require('../shared/catalog.json');
 const {choose, ordinal, localDay, validate, regionFor} = require('../shared/engine.cjs');
 const tag = (day,options={}) => choose(c,day,{region:'CN',...options}).tag;
+test('every illustrated page has ordered Chinese glyphs and a clear date area',()=>{
+  for(const {ink,id,zh,by} of c.cards){
+    assert.equal(ink.glyphs.length,Array.from(zh.replaceAll('\n','')).length,id);
+    assert.equal(ink.stamp.length,2);
+    assert.equal(ink.art.length,3);
+    assert.equal(Boolean(ink.credit),by!=='日帧',id);
+    assert.ok(ink.art[1]+ink.art[2]/1.5<=(ink.credit?1440:1540),id);
+    for(const [x,y,size,face] of ink.glyphs){
+      assert.ok([x,y,size,face].every(Number.isInteger),id);
+      assert.ok((face===0||face===1)&&size>=25&&size<=180,id);
+      assert.ok(x-size/2>=0&&x+size/2<=1000&&y-size/2>=0&&y+size/2<=1540,id);
+      assert.ok(x+size/2<=640||y-size/2>=430,id+' date collision');
+    }
+  }
+});
 test('daily seals and exam copy follow their reading context',()=>{
   assert.equal(c.cards.find(x=>x.id==='exam-next').tag,'exam-eve');
   for(const day of ['2026-06-07','2026-06-08']){

@@ -6,6 +6,7 @@ on:
       - .github/workflows/android-smoke.yml
       - .github/scripts/emulator.py
       - shared/fonts/*.ttf
+      - tools/ink.cjs
 permissions:
   contents: read
 jobs:

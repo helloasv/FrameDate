@@ -3,6 +3,35 @@ import UIKit
 import ImageIO
 
 struct CalendarFact: Codable { let name: String; let kind: String; let tag: String }
+struct DailyInk: Codable {
+    let glyphs: [[Int]]
+    let stamp: [Int]
+    let art: [Int]
+    var credit: [Int]? = nil
+
+    func isValid(for text: String) -> Bool {
+        guard glyphs.count == text.filter({ $0 != "\n" }).count,
+              !glyphs.isEmpty, stamp.count == 2, art.count == 3,
+              (28...972).contains(stamp[0]), (54...1486).contains(stamp[1]),
+              (600...1300).contains(art[2]), (350...650).contains(art[0]),
+              art[1] >= 0, art[1] <= 1540,
+              Double(art[1]) + Double(art[2]) / 1.5 <= 1600
+        else { return false }
+        for glyph in glyphs {
+            guard glyph.count == 4, (1...1000).contains(glyph[2]),
+                  (0...1).contains(glyph[3]),
+                  (0...1000).contains(glyph[0]), (0...1540).contains(glyph[1]),
+                  glyph[0] * 2 >= glyph[2], glyph[0] * 2 + glyph[2] <= 2000,
+                  Double(glyph[1]) - Double(glyph[2]) * 0.7 >= 0,
+                  Double(glyph[1]) + Double(glyph[2]) * 0.7 <= 1540
+            else { return false }
+        }
+        if let credit {
+            guard credit.count == 2, (0...999).contains(credit[0]), (22...1518).contains(credit[1]) else { return false }
+        }
+        return true
+    }
+}
 struct DailyCard: Codable, Identifiable {
     let id: String
     let tag: String
@@ -16,6 +45,9 @@ struct DailyCard: Codable, Identifiable {
     var lang: String? = nil
     var aside: String? = nil
     var source: String? = nil
+    var ink: DailyInk? = nil
+    var validInk: DailyInk? { ink.flatMap { $0.isValid(for: zh) ? $0 : nil } }
+    enum CodingKeys: String, CodingKey { case id, tag, art, zh, en, by, layout, seal, original, lang, aside, source, ink }
     var distinctOriginal: String? {
         guard let value = original?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty,
               value != zh.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
@@ -23,6 +55,24 @@ struct DailyCard: Codable, Identifiable {
     }
     var originalIsRTL: Bool { ["ar", "fa", "he", "ur", "ps"].contains((lang ?? "").split(separator: "-").first.map(String.init) ?? "") }
     func text(_ language: String) -> String { language == "en" ? en : zh }
+}
+extension DailyCard {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        tag = try c.decode(String.self, forKey: .tag)
+        art = try c.decode(Int.self, forKey: .art)
+        zh = try c.decode(String.self, forKey: .zh)
+        en = try c.decode(String.self, forKey: .en)
+        by = try c.decode(String.self, forKey: .by)
+        layout = try c.decode(String.self, forKey: .layout)
+        seal = try c.decode(String.self, forKey: .seal)
+        original = try c.decodeIfPresent(String.self, forKey: .original)
+        lang = try c.decodeIfPresent(String.self, forKey: .lang)
+        aside = try c.decodeIfPresent(String.self, forKey: .aside)
+        source = try c.decodeIfPresent(String.self, forKey: .source)
+        ink = try? c.decodeIfPresent(DailyInk.self, forKey: .ink)
+    }
 }
 struct Catalog: Codable {
     let version: Int

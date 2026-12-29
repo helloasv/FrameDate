@@ -17,7 +17,7 @@ const url=pathToFileURL(path.join(root,'output/Daily.html')).href;
   assert.ok(await p.locator('#gallery .seal').evaluateAll(seals=>seals.every(el=>getComputedStyle(el).transform==='none')));
   await p.locator('#gallery').screenshot({path:path.join(root,'docs/screens/seasonal.png')});
   await p.goto(url+'?single');
-  assert.match(await p.locator('.verse').innerText(),/你回来，就是好消息/);
+  assert.match(await p.locator('.verse').textContent(),/你回来，就是好消息/);
   assert.equal(await p.locator('.seal').innerText(),'新春');
   assert.doesNotMatch(await p.locator('#current').innerText(),/宜|小毛 · 日帧|法定节假日|FrameDate/);
   await p.locator('#next').click();assert.equal(await p.locator('#date').inputValue(),'2027-02-07');
@@ -25,7 +25,7 @@ const url=pathToFileURL(path.join(root,'output/Daily.html')).href;
   await p.locator('.reading summary').click();
   await p.getByText('鲁米',{exact:true}).click();
   assert.equal(await p.locator('.original').getAttribute('lang'),'fa');
-  assert.match(await p.locator('.verse').innerText(),/芦笛/);
+  assert.match(await p.locator('.verse').textContent(),/芦笛/);
   await p.locator('#zone').selectOption('Asia/Tokyo');
   assert.match(await p.locator('#where').innerText(),/日本/);
   await p.locator('#region').selectOption('FR');
@@ -43,6 +43,17 @@ const url=pathToFileURL(path.join(root,'output/Daily.html')).href;
      for(const item of catalog.cards)for(const lang of ['zh','en']){
       const card=paint('2027-01-04','CN',lang,item);el('current').replaceChildren(card);
       const a=card.querySelector('.art').getBoundingClientRect(),v=card.querySelector('.verse').getBoundingClientRect();
+      if(lang==='zh'){
+       const letters=[...card.querySelectorAll('.verse span')],text=card.querySelector('.verse');
+       if(letters.map(e=>e.textContent).join('')!==item.zh.replaceAll('\n','')||text.getAttribute('aria-label')!==item.zh)problems.push([item.id,'reading order']);
+       const day=card.querySelector('.date').getBoundingClientRect();
+       for(const part of [...letters,card.querySelector('.seal'),card.querySelector('.credit')]){
+        if(!part.textContent)continue;
+        const r=part.getBoundingClientRect();
+        if(r.left<a.left-1||r.right>a.right+1||r.top<a.top-1||r.bottom>a.bottom+1)problems.push([item.id,'clipped']);
+        if(r.right>day.left+1&&r.top<day.bottom-1)problems.push([item.id,'date collision']);
+       }
+      }
       if(v.left<a.left-1||v.right>a.right+1||v.top<a.top-1||v.bottom>a.bottom+1||document.documentElement.scrollWidth>innerWidth)problems.push([item.id,lang]);
      }
      return problems;

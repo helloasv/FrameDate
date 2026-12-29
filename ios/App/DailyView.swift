@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DailyView: View {
     @EnvironmentObject private var store: EventStore
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var offset = 0
     @State private var showingInfo = false
     private let paper = Color(red: 0.99, green: 0.985, blue: 0.97)
@@ -14,6 +15,10 @@ struct DailyView: View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 ScrollView {
+                    if !english, !typeSize.isAccessibilitySize, let ink = card.validInk {
+                        composition(card, ink: ink, width: geometry.size.width)
+                            .frame(minHeight: max(geometry.size.width * 1.54, geometry.size.height - 62))
+                    } else {
                     VStack(spacing: 0) {
                         calendarHeader(card)
                             .padding(.horizontal, 30).padding(.top, 26)
@@ -39,6 +44,7 @@ struct DailyView: View {
                         }
                         Spacer(minLength: 18)
                     }.frame(minHeight: max(560, geometry.size.height - 62))
+                    }
                 }
                 .simultaneousGesture(DragGesture(minimumDistance: 35).onEnded { value in
                     guard value.startLocation.x > 30 else { return }
@@ -64,6 +70,55 @@ struct DailyView: View {
             }
         }
         .sheet(isPresented: $showingInfo) { information(card) }
+    }
+
+    private func composition(_ card: DailyCard, ink: DailyInk, width: CGFloat) -> some View {
+        let scale = width / 1000
+        let characters = Array(card.zh.filter { $0 != "\n" })
+        return Button { showingInfo = true } label: {
+            ZStack(alignment: .topLeading) {
+                if let image = Artwork.image(card.art) {
+                    WatercolorArt(image: image)
+                        .frame(width: CGFloat(ink.art[2]) * scale)
+                        .position(x: CGFloat(ink.art[0]) * scale,
+                                  y: (CGFloat(ink.art[1]) + CGFloat(ink.art[2]) / 3) * scale)
+                }
+                VStack(spacing: 0) {
+                    Text(formatted("MMMM", locale: "en_US_POSIX").uppercased())
+                        .font(.system(size: 28 * scale, weight: .regular, design: .serif)).tracking(5 * scale)
+                    Text("\(day.day)").font(.system(size: 260 * scale, weight: .ultraLight, design: .serif))
+                        .monospacedDigit().padding(.vertical, -12 * scale)
+                    Text(formatted("EEEE", locale: "zh_Hans_CN"))
+                        .font(.system(size: 30 * scale)).foregroundStyle(Color.ink.opacity(0.7))
+                }.frame(width: 290 * scale, height: 370 * scale)
+                    .position(x: 785 * scale, y: 245 * scale)
+                ForEach(Array(characters.enumerated()), id: \.offset) { index, character in
+                    let glyph = ink.glyphs[index]
+                    Text(String(character))
+                        .font(.custom(glyph[3] == 1 ? "DayInk-Regular" : "DayNote-Regular", fixedSize: CGFloat(glyph[2]) * scale))
+                        .fixedSize()
+                        .position(x: CGFloat(glyph[0]) * scale, y: CGFloat(glyph[1]) * scale)
+                }
+                VStack(spacing: 0) {
+                    ForEach(Array(sealText(card).enumerated()), id: \.offset) { _, character in
+                        Text(String(character)).font(.system(size: 36 * scale, weight: .regular, design: .serif))
+                    }
+                }.foregroundStyle(paper).frame(width: 55 * scale, height: 108 * scale)
+                    .background(vermilion)
+                    .position(x: CGFloat(ink.stamp[0]) * scale, y: CGFloat(ink.stamp[1]) * scale)
+                if let credit = ink.credit, !houseCopy(card) {
+                    Text(card.by).font(.system(size: 30 * scale, design: .serif))
+                        .foregroundStyle(Color.ink.opacity(0.7)).multilineTextAlignment(.leading)
+                        .lineLimit(2).minimumScaleFactor(0.7)
+                        .frame(width: CGFloat(1000 - credit[0]) * scale, alignment: .leading)
+                        .position(x: CGFloat(credit[0] + 1000) / 2 * scale, y: CGFloat(credit[1]) * scale)
+                }
+            }.frame(width: width, height: width * 1.54).clipped()
+                .foregroundStyle(Color.ink)
+        }.buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(formatted("yyyy MMMM d EEEE", locale: "zh_Hans_CN"))。\(sealText(card))。\(card.zh)。\(card.by)")
+            .accessibilityHint("查看原文、译文、旁白与出处")
     }
 
     private func calendarHeader(_ card: DailyCard) -> some View {

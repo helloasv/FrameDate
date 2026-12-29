@@ -28,6 +28,15 @@ button:hover,a:hover,.active{color:var(--c)}.bar,.quick,.tags{display:flex;align
 #gallery{display:none}.showcase main{display:none}.showcase #gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5vw;padding:3.5vw;align-items:stretch}.showcase article{display:flex;flex-direction:column}.showcase .art{flex:1}.showcase .art{min-height:104cqw}
 @media(max-width:740px){main{width:min(94%,440px);display:flex;flex-direction:column;justify-content:center;gap:15px;padding:16px 0}article,.panel{width:100%}.brand,h2{display:none}.options{gap:10px}.quick{gap:8px}.quick button{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){article.turn{animation:turn .34s cubic-bezier(.2,.73,.23,1) both;transform-origin:top}@keyframes turn{from{opacity:.6;transform:perspective(1000px) rotateX(-7deg) translateY(-2px)}to{opacity:1;transform:none}}}
+article.ink{position:relative;display:block;aspect-ratio:1000/1540}
+.ink header,.ink .art{position:absolute;display:block;inset:0;min-height:0;padding:0;margin:0}
+.ink header{z-index:2;pointer-events:none}
+.ink .date{position:absolute;top:6.4cqw;right:7.5cqw;text-align:center}
+.ink .seal{position:absolute;display:flex;align-items:center;justify-content:center;width:5.5cqw;height:10.8cqw;padding:0;background:#af3927;color:#fffaf0;border:0;border-radius:.35cqw;font-size:3.6cqw;line-height:1;letter-spacing:.16em}
+.ink .paint{position:absolute;margin:0;z-index:-1}
+.ink .verse{margin:0;position:absolute;inset:0;font-size:0;line-height:0}
+.ink .verse span{position:absolute;display:inline-block;width:1em;height:1em;text-align:center;line-height:1;white-space:nowrap}
+.ink .credit{position:absolute;margin:0;font-size:3cqw;line-height:1.2;color:#61594e}
 </style></head>
 <body>
 <main><section id="current" aria-live="polite" style="width:100%;min-width:0"></section>
@@ -70,6 +79,21 @@ function paint(day,code,lang,item){
  put('.credit',item.by==='日帧'?'':item.by);
  const longest=Math.max(...item[lang].split('\n').map(x=>[...x].length));
  if(lang==='zh'&&longest>10)q('.verse').style.fontSize=Math.max(5.1,82/longest)+'cqw';
+ if(lang==='zh'&&item.ink){
+  const {art,stamp,glyphs,credit}=item.ink;
+  const at=n=>n/10+'cqw',verse=q('.verse'),seal=q('.seal');
+  node.classList.add('ink');
+  Object.assign(photo.style,{left:at(art[0]-art[2]/2),top:at(art[1]),width:at(art[2])});
+  Object.assign(seal.style,{left:at(stamp[0]-27.5),top:at(stamp[1]-54)});
+  if(credit)Object.assign(q('.credit').style,{left:at(credit[0]),top:at(credit[1]-18)});
+  verse.replaceChildren();verse.setAttribute('role','img');verse.setAttribute('aria-label',item.zh);
+  Array.from(item.zh.replaceAll('\n','')).forEach((letter,i)=>{
+   const [x,y,size,face]=glyphs[i],span=document.createElement('span');
+   span.textContent=letter;span.setAttribute('aria-hidden','true');
+   Object.assign(span.style,{left:at(x-size/2),top:at(y-size/2),fontSize:at(size),fontFamily:face?'DayInk':'DayNote'});
+   verse.append(span);
+  });
+ }
  return node
 }
 const examples=[['春节','2027-02-06'],['元旦','2027-01-01'],['高考','2026-06-07'],['鲁米','2027-01-04'],['贝克尔','2027-01-07'],['一茶','2027-01-12'],['泰戈尔','2027-01-17']];
@@ -97,6 +121,6 @@ for(const [dir,step] of [['next',1],['prev',-1]])el(dir).onclick=()=>{follows=fa
 el('today').onclick=()=>{follows=true;refresh()};
 if(location.hash==='#gallery'){
  document.body.className='showcase';
- for(const [day,region]of [['2027-02-06','CN'],['2027-01-07','ES'],['2027-01-17','IN']])el('gallery').append(paint(day,region,'zh',choose(catalog,day,{region})))
+ for(const [day,region]of [['2027-02-06','CN'],['2027-07-31','CN'],['2027-09-03','CN']])el('gallery').append(paint(day,region,'zh',choose(catalog,day,{region})))
 }else{example('2027-02-06');setInterval(()=>{if(follows&&localDay(new Date(),val('zone'))!==val('date'))refresh()},30000)}
 </script></body></html>

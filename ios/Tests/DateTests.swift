@@ -3,6 +3,41 @@ import UIKit
 @testable import FrameDate
 
 final class DateTests: XCTestCase {
+    func testOptionalHandComposedInkAndFallback() throws {
+        func decode(_ ink: Any?) throws -> DailyCard {
+            var value: [String: Any] = ["id": "ink", "tag": "everyday", "art": 4,
+                "zh": "你，\n好。", "en": "Hello.", "by": "作者", "layout": "sky", "seal": "新春"]
+            if let ink { value["ink"] = ink }
+            return try JSONDecoder().decode(DailyCard.self, from: JSONSerialization.data(withJSONObject: value))
+        }
+        let glyphs = [[150, 500, 80, 1], [240, 510, 70, 0], [170, 610, 80, 1], [260, 620, 70, 0]]
+        let valid: [String: Any] = ["glyphs": glyphs, "stamp": [110, 130], "art": [500, 850, 900], "credit": [100, 710]]
+        let card = try decode(valid)
+        XCTAssertEqual(card.validInk?.glyphs.count, 4, "Only LF is omitted; punctuation has its own placement")
+        XCTAssertNotNil(try JSONDecoder().decode(DailyCard.self, from: JSONEncoder().encode(card)).validInk)
+        var bleedingArt = valid
+        bleedingArt["art"] = [455, 740, 1190]
+        bleedingArt["credit"] = [84, 1484]
+        XCTAssertNotNil(try decode(bleedingArt).validInk, "Artwork may bleed beyond the sheet; external credit remains on paper")
+        XCTAssertNil(try decode(nil).ink, "Old catalogs remain readable")
+        let malformedValues: [Any] = ["wrong", 3, ["glyphs": "wrong"], NSNull()]
+        for malformed in malformedValues {
+            XCTAssertNil(try decode(malformed).ink, "Malformed optional ink must not discard the card")
+        }
+        let invalid: [(String, Any)] = [
+            ("glyphs", Array(glyphs.dropLast())),
+            ("glyphs", [[150, 500, 80, 2]] + Array(glyphs.dropFirst())),
+            ("glyphs", [[150, 500, 0, 1]] + Array(glyphs.dropFirst())),
+            ("glyphs", [[0, 500, 80, 1]] + Array(glyphs.dropFirst())),
+            ("stamp", [10, 10]), ("stamp", [110]),
+            ("art", [500, 700, 1400]), ("art", [500, 1400, 900]),
+            ("art", [Int.max, 850, 900]), ("credit", [100, 1540])
+        ]
+        for (key, value) in invalid {
+            var ink = valid; ink[key] = value
+            XCTAssertNil(try decode(ink).validInk, "Invalid \(key) must use readable flow")
+        }
+    }
     func testGlobalRegionResolutionAndOptionalMetadata() throws {
         var catalog = Catalog(version: 1, days: ["JP": [:]], cards: [], picks: [:])
         catalog.zones = ["Asia/Tokyo": "JP"]
@@ -42,6 +77,7 @@ final class DateTests: XCTestCase {
         let url = try XCTUnwrap(appBundle.url(forResource: "catalog", withExtension: "json"))
         let catalog = try Catalog.validated(Data(contentsOf: url))
         XCTAssertFalse(catalog.cards.isEmpty)
+        XCTAssertTrue(catalog.cards.allSatisfy { $0.validInk != nil }, "Every bundled card has valid hand-composed Chinese glyphs")
         XCTAssertTrue(catalog.cards.allSatisfy { catalog.sourceURL(for: $0) != nil })
         for index in 0...7 { XCTAssertNotNil(Artwork.image(index), "art \(index)") }
         for (file, postScript) in [("DayInk", "DayInk-Regular"), ("DayNote", "DayNote-Regular"), ("DayLatin", "DayLatin-Regular")] {

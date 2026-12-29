@@ -648,10 +648,21 @@ public class MainActivity extends Activity {
     TextView heading = (TextView) page.getChildAt(0);
     heading.setTextSize(14);
     heading.setTypeface(Typeface.create("serif", Typeface.NORMAL));
-    button(page, t("‹ 返回", "‹ Back"), this::home);
     final JSONObject readingCard = catalog.select(store, d);
-    page.addView(
-        new DailyArt(this, readingCard, d, true), new LinearLayout.LayoutParams(-1, dp(490)));
+    LinearLayout tools = new LinearLayout(this);
+    tools.setGravity(Gravity.CENTER_VERTICAL);
+    TextView back = text(t("‹ 返回", "‹ Back"), 14, INK);
+    back.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+    back.setMinHeight(dp(44));
+    back.setOnClickListener(v -> home());
+    tools.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
+    TextView more = text(t("出处与更多", "Sources & details"), 14, INK);
+    more.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+    more.setMinHeight(dp(44));
+    more.setOnClickListener(v -> dailyDetails(readingCard, d));
+    tools.addView(more, new LinearLayout.LayoutParams(-2, -2));
+    page.addView(tools);
+    page.addView(new DailyArt(this, readingCard, d, true), new LinearLayout.LayoutParams(-1, -2));
     LinearLayout nav = new LinearLayout(this);
     page.addView(nav);
     button(nav, t("前一天", "Previous day"), () -> daily(d.minusDays(1)));
@@ -666,7 +677,6 @@ public class MainActivity extends Activity {
       item.setMinHeight(dp(44));
       item.setTextSize(13);
     }
-    button(page, t("出处与更多", "Sources & details"), () -> dailyDetails(readingCard, d));
     // Daily actions stay ordinary text controls on the same warm page.
     for (int i = 0; i < page.getChildCount(); i++) {
       View child = page.getChildAt(i);
@@ -964,6 +974,7 @@ public class MainActivity extends Activity {
     final Bitmap art;
     final RectF artBounds = new RectF(8, 145, 332, 361);
     final boolean reading;
+    final JSONObject ink;
 
     DailyArt(Context context, JSONObject content, LocalDate date) {
       this(context, content, date, false);
@@ -974,6 +985,7 @@ public class MainActivity extends Activity {
       this.reading = reading;
       card = content;
       day = date;
+      ink = reading && !en && validInk(content) ? content.optJSONObject("ink") : null;
       art = catalog.art(content.optInt("art"));
       setContentDescription(
           normalize(content.optString(en ? "en" : "zh"))
@@ -996,6 +1008,49 @@ public class MainActivity extends Activity {
 
     String normalize(String value) {
       return value.replace("\\n", "\n").replace("\r", "");
+    }
+
+    boolean tuple(JSONArray values, int length) {
+      if (values == null || values.length() != length) return false;
+      for (int i = 0; i < length; i++) {
+        Object value = values.opt(i);
+        if (!(value instanceof Number) || !Double.isFinite(((Number) value).doubleValue()))
+          return false;
+      }
+      return true;
+    }
+
+    boolean validInk(JSONObject content) {
+      JSONObject plan = content.optJSONObject("ink");
+      if (plan == null) return false;
+      JSONArray glyphs = plan.optJSONArray("glyphs");
+      int count =
+          content
+              .optString("zh")
+              .replace("\n", "")
+              .codePointCount(0, content.optString("zh").replace("\n", "").length());
+      if (glyphs == null || count == 0 || glyphs.length() != count) return false;
+      for (int i = 0; i < count; i++) {
+        JSONArray glyph = glyphs.optJSONArray(i);
+        if (!tuple(glyph, 4)
+            || glyph.optDouble(2) <= 0
+            || glyph.optDouble(2) > 500
+            || (glyph.optDouble(3) != 0 && glyph.optDouble(3) != 1)) return false;
+      }
+      JSONArray artPlan = plan.optJSONArray("art");
+      return tuple(plan.optJSONArray("stamp"), 2)
+          && tuple(artPlan, 3)
+          && artPlan.optDouble(2) > 0
+          && artPlan.optDouble(2) <= 4000
+          && (!plan.has("credit") || tuple(plan.optJSONArray("credit"), 2));
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+      if (reading) {
+        int width = MeasureSpec.getSize(widthSpec);
+        setMeasuredDimension(width, ink == null ? dp(490) : Math.round(width * 1.54f));
+      } else super.onMeasure(widthSpec, heightSpec);
     }
 
     // Fit complete text using measured glyph widths, preserving explicit line breaks.
@@ -1252,6 +1307,10 @@ public class MainActivity extends Activity {
     }
 
     void drawReading(Canvas canvas) {
+      if (ink != null) {
+        drawInk(canvas);
+        return;
+      }
       float scale = Math.min(getWidth() / 340f, getHeight() / 490f);
       canvas.save();
       canvas.translate((getWidth() - 340 * scale) / 2, 0);
@@ -1305,6 +1364,82 @@ public class MainActivity extends Activity {
         horizontal(canvas, credit, new RectF(22, 472, 318, 490), 10, MUTED, Typeface.SERIF);
       }
       canvas.restore();
+    }
+
+    void drawInk(Canvas canvas) {
+      float scale = Math.min(getWidth() / 1000f, getHeight() / 1540f);
+      canvas.save();
+      canvas.translate((getWidth() - 1000 * scale) / 2, 0);
+      canvas.scale(scale, scale);
+      canvas.clipRect(0, 0, 1000, 1540);
+      paint.setShader(null);
+      paint.setColorFilter(null);
+      paint.setStyle(Paint.Style.FILL);
+      JSONArray picture = ink.optJSONArray("art");
+      float center = (float) picture.optDouble(0), top = (float) picture.optDouble(1);
+      float width = (float) picture.optDouble(2);
+      if (art != null) {
+        paint.setColorFilter(new LightingColorFilter(0xfffffdf9, 0));
+        canvas.drawBitmap(
+            art,
+            null,
+            new RectF(center - width / 2, top, center + width / 2, top + width * 2 / 3),
+            paint);
+        paint.setColorFilter(null);
+      }
+      paint.setColor(INK);
+      paint.setTypeface(Typeface.SERIF);
+      paint.setTextSize(30);
+      String month =
+          day.format(DateTimeFormatter.ofPattern("MMMM", Locale.UK)).toUpperCase(Locale.ROOT);
+      canvas.drawText(month, 930 - paint.measureText(month), 105, paint);
+      paint.setTextSize(240);
+      String date = Integer.toString(day.getDayOfMonth());
+      canvas.drawText(date, 930 - paint.measureText(date), 340, paint);
+      paint.setTextSize(30);
+      String weekday = day.format(DateTimeFormatter.ofPattern("EEEE", Locale.CHINA));
+      canvas.drawText(weekday, 930 - paint.measureText(weekday), 415, paint);
+
+      int[] letters = card.optString("zh").replace("\n", "").codePoints().toArray();
+      JSONArray glyphs = ink.optJSONArray("glyphs");
+      paint.setColor(INK);
+      for (int i = 0; i < letters.length; i++) {
+        JSONArray glyph = glyphs.optJSONArray(i);
+        paint.setTypeface(handwriting(glyph.optInt(3) == 1 ? "DayInk" : "DayNote"));
+        paint.setTextSize((float) glyph.optDouble(2));
+        String letter = new String(Character.toChars(letters[i]));
+        drawCentered(canvas, letter, (float) glyph.optDouble(0), (float) glyph.optDouble(1));
+      }
+      JSONArray stamp = ink.optJSONArray("stamp");
+      float x = (float) stamp.optDouble(0), y = (float) stamp.optDouble(1);
+      paint.setColor(0xffa73628);
+      canvas.drawRect(x - 27.5f, y - 54, x + 27.5f, y + 54, paint);
+      paint.setColor(0xfffffdf9);
+      paint.setTypeface(Typeface.SERIF);
+      paint.setTextSize(36);
+      int[] sealLetters =
+          card.optString("seal", "日帧").replaceFirst("^宜[ ·：:]*", "").codePoints().toArray();
+      for (int i = 0; i < Math.min(2, sealLetters.length); i++)
+        drawCentered(canvas, new String(Character.toChars(sealLetters[i])), x, y - 22 + i * 44);
+      JSONArray credit = ink.optJSONArray("credit");
+      if (credit != null) {
+        paint.setColor(MUTED);
+        paint.setTypeface(Typeface.SERIF);
+        paint.setTextSize(30);
+        Paint.FontMetrics metrics = paint.getFontMetrics();
+        canvas.drawText(
+            card.optString("by"),
+            (float) credit.optDouble(0),
+            (float) credit.optDouble(1) - (metrics.ascent + metrics.descent) / 2,
+            paint);
+      }
+      canvas.restore();
+    }
+
+    void drawCentered(Canvas canvas, String text, float x, float y) {
+      Paint.FontMetrics metrics = paint.getFontMetrics();
+      canvas.drawText(
+          text, x - paint.measureText(text) / 2, y - (metrics.ascent + metrics.descent) / 2, paint);
     }
   }
 }
