@@ -8,6 +8,7 @@ on:
       - '.github/scripts/iphone*'
       - 'ios/CaptureTests/**'
       - 'ios/CaptureSupport/**'
+      - 'ios/App/DailyView.swift'
 permissions:
   contents: read
 jobs:

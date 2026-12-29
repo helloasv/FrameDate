@@ -4,51 +4,50 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#242724;background:#eeefed;font:14px system-ui,-apple-system,"Microsoft Yahei",sans-serif;--c:#ac3829;--book:"Songti SC","Noto Serif CJK SC",SimSun,serif;--hand:DayNote,"Kaiti SC",KaiTi,STKaiti,var(--book)}
 main{width:min(960px,94%);margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(32px,6vw,94px);min-height:100svh;align-items:center;padding:36px 0}
-article{container-type:inline-size;isolation:isolate;position:relative;min-width:0;background:#fff;border-radius:4px;padding:0 0 6%;box-shadow:0 1px 2px #1822190c,2px 12px 26px -9px #1c271d26,0 25px 46px -24px #26342026}
-header{display:flex;justify-content:space-between;align-items:start;margin:0 7% 2%;padding:7% 0 0;min-height:38cqw}
-.ink{font:600 4cqw/1.4 var(--book);letter-spacing:.12em}.ink span{display:block;margin-top:1.8cqw;font:italic 3.2cqw Georgia,serif;letter-spacing:.02em;color:#776e5f}
-h1{margin:0;font:500 24cqw/.82 "Times New Roman",serif;letter-spacing:-.08em;margin-right:1cqw;color:#242523}.month{text-align:right;font:3.55cqw/1.5 Georgia,serif;letter-spacing:.16em}.date{text-align:right}.weekday{font:3.1cqw/1.8 var(--book);letter-spacing:.03em;margin-top:1cqw}.fact{margin:5cqw 0 0;color:var(--c);font:4cqw/1.45 var(--book);max-width:54cqw;overflow-wrap:anywhere}
-.art{position:relative;aspect-ratio:1.5;background-size:200% 200%;background-repeat:no-repeat;box-shadow:inset 0 0 2.2cqw 1.2cqw white;display:flex;align-items:flex-start;padding:4cqw 7cqw;gap:2cqw}
-.verse{white-space:pre-line;font:6.4cqw/1.31 var(--hand);letter-spacing:.015em;font-synthesis:none;text-shadow:0 0 1cqw white,0 0 2cqw white}
-.inkbrush .verse{font-family:DayInk,var(--hand)}.vertical .verse{writing-mode:vertical-rl;letter-spacing:.025em;line-height:1.42;white-space:pre}
-.vertical{flex-direction:row-reverse;justify-content:flex-end}
-.seal{font:3.2cqw/1 var(--book);color:#fff8ee;letter-spacing:0;background:#ae3323;padding:1.5cqw .95cqw;border-radius:.55cqw;box-shadow:inset 0 0 0 .3cqw #a53021,inset 0 0 0 .48cqw #fff8ee;writing-mode:vertical-rl;margin-top:.9cqw;flex:none}
-.bottom{align-items:flex-end;background-origin:border-box}.bottom:before{content:"";position:absolute;inset:57% 0 0;pointer-events:none;background:linear-gradient(0deg,#fffc 7%,#ffffffa6 55%,transparent)}.art>*{position:relative}.bottom .verse{font-size:5.9cqw}.bottom .seal{margin-bottom:1cqw}
-.en .verse{font:6.2cqw/1.07 DayLatin,Georgia,serif;letter-spacing:0}.en .seal{display:none}.en{padding-top:3cqw}
-.words{margin:3cqw 7cqw 0;min-height:12cqw;display:flex;flex-direction:column;justify-content:center}
-.original{white-space:pre-line;font:5.45cqw/1.15 DayLatin,Georgia,"Times New Roman",serif;color:#514638;overflow-wrap:anywhere}
-.original:lang(ja),.original:lang(fa),.original:lang(zh){font:4.9cqw/1.35 var(--hand);font-style:normal}.original:lang(ja){font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:4cqw}.original:lang(fa){font-family:"Times New Roman",serif;font-size:4.9cqw}
-.credit{font:3.15cqw/1.4 var(--book);color:#726859;margin-top:2cqw}.foot{display:flex;justify-content:space-between;align-items:center;gap:1em;margin:5cqw 7cqw 0;border-top:1px solid #dad8d2;padding-top:3.3cqw;color:#514938;font:2.85cqw var(--book)}
-.foot span:last-child{font:italic 3.25cqw Georgia}
+article{container-type:inline-size;position:relative;min-width:0;isolation:isolate;overflow:hidden;color:#21201e;background:#fdfbf8}
+header{display:flex;align-items:flex-start;justify-content:space-between;padding:8cqw 8cqw 0;min-height:47cqw}
+.seal{display:block;white-space:nowrap;writing-mode:vertical-rl;text-orientation:upright;color:#ae3927;border:.32cqw solid currentColor;border-radius:.7cqw;font:400 4cqw/1.52 var(--book);padding:1.7cqw .25cqw;letter-spacing:.18em}
+.date{text-align:right}.month{font:3.2cqw/1 Georgia,serif;letter-spacing:.13em}
+h1{margin:.6cqw .65cqw 0 0;font:400 28.6cqw/.94 "Times New Roman",serif;letter-spacing:-.063em}
+.weekday{font:3.4cqw/1.6 var(--book);letter-spacing:.08em;margin-top:.4cqw}
+.art{min-height:100cqw;mix-blend-mode:multiply;position:relative;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;padding-top:6cqw}
+.paint{position:relative;align-self:stretch;z-index:-1;aspect-ratio:1.5;background-size:200% 200%;background-repeat:no-repeat;mix-blend-mode:multiply;margin-top:1.5cqw;mask-image:linear-gradient(transparent,black 9%,black 92%,transparent),linear-gradient(90deg,transparent,black 4%,black 96%,transparent);mask-composite:intersect}
+.verse{margin:0 7.55cqw;white-space:pre-line;overflow-wrap:anywhere;font:400 8.05cqw/1.4 var(--hand);letter-spacing:0;font-synthesis:none}
+.en .verse{font:400 8.5cqw/1.12 DayLatin,Georgia,serif}
+.credit{font:3.1cqw/1.62 var(--book);color:#756f66;margin:3.2cqw 8cqw 0}.credit:empty{display:none}
+.reading{padding:15px 0;border-top:1px solid #d3d4d1;margin:25px 0 0}
+.reading summary{cursor:pointer;font:14px var(--book);color:#6c5f56}
+.original{white-space:pre-line;font:24px/1.38 DayLatin,Georgia,serif;color:#423e38;margin:16px 0;overflow-wrap:anywhere}
+.original:lang(ja),.original:lang(fa),.original:lang(zh){font:18px/1.65 var(--book)}
+.fact,.author{color:#595953;font:14px/1.8 var(--book)}
 .panel{min-width:0;padding:12px 4px}.brand{font:italic 18px Georgia;color:#98644d}h2{font:600 29px var(--book);letter-spacing:.08em;margin:10px 0 24px}
 select,input,button{appearance:none;font:inherit;background:#f1f2f0;color:#303832;border:0;border-radius:12px;box-shadow:inset 0 1px 1px #fff,2px 3px 6px #19241a20,-2px -2px 4px #fff;padding:12px;min-height:44px;min-width:0;max-width:100%}
 button,select{cursor:pointer}select,input,.active,button:active{background:#eee;box-shadow:inset 2px 3px 5px #122a1d18,inset -2px -2px 4px #fff}
 button:hover,a:hover,.active{color:var(--c)}.bar,.quick,.tags{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{flex-wrap:nowrap}.bar input{flex:1;text-align:center}.bar button{min-width:44px}
 .quick{margin:18px 0 26px}.quick button{font:16px var(--book);padding:9px 12px}.options{display:grid;grid-template-columns:1fr 1fr;gap:15px}.options label{font-size:12px;display:grid;gap:5px;color:#525950;min-width:0}.options select{width:100%;font-size:14px}.tags{font-size:13px;justify-content:space-between;margin:22px 0 0}a{color:#6b4433;text-underline-offset:4px}.extra{font-size:12px;line-height:1.8;color:#5e645f;min-height:2em}
-#gallery{display:none}.showcase main{display:none}.showcase #gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5vw;padding:3.5vw;align-items:stretch}.showcase article{display:flex;flex-direction:column}.showcase .foot{margin-top:auto}.showcase .words{padding-bottom:5cqw}.showcase .art{flex-shrink:0}
+#gallery{display:none}.showcase main{display:none}.showcase #gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5vw;padding:3.5vw;align-items:stretch}.showcase article{display:flex;flex-direction:column}.showcase .art{flex:1}.showcase .art{min-height:104cqw}
 @media(max-width:740px){main{width:min(94%,440px);display:flex;flex-direction:column;justify-content:center;gap:15px;padding:16px 0}article,.panel{width:100%}.brand,h2{display:none}.options{gap:10px}.quick{gap:8px}.quick button{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){article.turn{animation:turn .34s cubic-bezier(.2,.73,.23,1) both;transform-origin:top}@keyframes turn{from{opacity:.6;transform:perspective(1000px) rotateX(-7deg) translateY(-2px)}to{opacity:1;transform:none}}}
 </style></head>
 <body>
 <main><section id="current" aria-live="polite" style="width:100%;min-width:0"></section>
-<section class="panel"><div class="brand">FrameDate &nbsp; / &nbsp; Xiaomao</div><h2>小毛的世界日签</h2>
+<section class="panel"><div class="brand">FrameDate &nbsp; / &nbsp; Xiaomao</div><h2>小毛日签</h2>
 <div class="bar"><button id="prev" aria-label="前一天">‹</button><input id="date" type="date" aria-label="日期" min="1900-01-01" max="2200-12-31"><button id="next" aria-label="后一天">›</button><button id="today">今天</button></div>
 <div class="quick" id="quick"></div>
 <div class="options">
 <label>日期时区<select id="zone"><option value="device">随设备</option></select></label>
 <label>日历地区<select id="region"><option value="auto">跟随时区</option><option value="none">关闭地区节日</option></select></label>
-<label>日签文字<select id="language"><option value="zh">中文与原文</option><option value="en">English</option></select></label>
+<label>日签文字<select id="language"><option value="zh">中文</option><option value="en">English</option></select></label>
 <label>今天的心情<select id="mood"><option value="">顺其自然</option><option value="calm">静一静</option><option value="energy">打打气</option></select></label>
 <label>天气预览<select id="weather"><option value="">不指定</option><option value="rain">下雨</option><option value="sun">晴天</option></select></label>
 <label>个人日历<select id="personal"><option value="">平常一天</option><option value="yes">今天有纪念日</option></select></label>
 </div>
-<div class="tags"><span id="where"></span><a id="source" target="_blank" rel="noopener noreferrer">文字出处 ↗</a><a id="basis" target="_blank" rel="noopener noreferrer">日历来源 ↗</a></div>
-<p id="note" class="extra"></p></section></main>
+<details class="reading"><summary>原文与出处</summary><div class="original" dir="auto"></div><div class="author"></div><div class="fact"></div><div class="tags"><span id="where"></span><a id="source" target="_blank" rel="noopener noreferrer">文字出处 ↗</a><a id="basis" target="_blank" rel="noopener noreferrer">日历来源 ↗</a></div>
+<p id="note" class="extra"></p></details></section></main>
 <div id="gallery"></div>
-<template id="card"><article><header><div><div class="ink">日帧<span>Xiaomao</span></div><div class="fact"></div></div><div class="date"><div class="month"></div><h1></h1><div class="weekday"></div></div></header>
-<div class="art"><div class="verse"></div><span class="seal"></span></div>
-<div class="words"><div class="original" dir="auto"></div><div class="credit"></div></div>
-<div class="foot"><span></span><span>FrameDate</span></div></article></template>
+<template id="card"><article><header><span class="seal"></span><div class="date"><div class="month"></div><h1></h1><div class="weekday"></div></div></header>
+<div class="art"><div class="verse"></div><div class="credit"></div><div class="paint" role="img" aria-label="系着红领巾的小毛，水彩日签"></div></div>
+</article></template>
 <script>
 /*ENGINE*/
 const catalog=/*CATALOG*/;
@@ -64,17 +63,14 @@ function paint(day,code,lang,item){
  const node=el('card').content.firstElementChild.cloneNode(true), q=k=>node.querySelector(k), put=(k,v)=>q(k).textContent=v;
  const fact=catalog.days[code]?.[day], instant=new Date(day+'T12:00:00Z'), idx=item.art;
  put('.month',instant.toLocaleDateString('en',{month:'long',timeZone:'UTC'}).toUpperCase());
- put('h1',day.slice(-2)); put('.weekday',day.slice(0,4)+'  ·  '+instant.toLocaleDateString('zh-CN',{weekday:'long',timeZone:'UTC'}));
- put('.fact',fact?(fact.name+(fact.kind==='workday'?' · 补班':'')):(item.lang?new Intl.DisplayNames(['zh'],{type:'language'}).of(item.lang)+' · 选读':'小毛日签'));
- const a=q('.art'),vertical=item.layout==='vertical'&&lang==='zh'&&[4,6].includes(idx);
- a.classList.add(vertical?'vertical':item.layout==='bottom'?'bottom':'sky',lang);
- a.style.backgroundImage='url('+atlas[idx<4?0:1]+')';a.style.backgroundPosition=(idx%2?'right':'left')+' '+(idx%4<2?'top':'bottom');
- if(lang==='zh'&&(vertical||[0,2].includes(idx)))a.classList.add('inkbrush');
+ put('h1',String(+day.slice(-2))); put('.weekday',instant.toLocaleDateString(lang==='en'?'en':'zh-CN',{weekday:'long',timeZone:'UTC'}));
+ const a=q('.art'), photo=q('.paint');a.classList.add(lang);
+ photo.style.backgroundImage='url('+atlas[idx<4?0:1]+')';photo.style.backgroundPosition=(idx%2?'right':'left')+' '+(idx%4<2?'top':'bottom');
  put('.verse',item[lang]);put('.seal',item.seal);
- if(vertical)q('.verse').style.fontSize=Math.min(6.3,54/Math.max(...item.zh.split('\n').map(x=>x.length)))+'cqw';
- const original=lang==='zh'&&item.original?item.original:lang==='en'?item.zh:item.aside||'';
- q('.original').lang=lang==='en'?'zh':item.lang||'zh';put('.original',original);put('.credit','—  '+item.by);
- put('.foot span',country(code)+'   /   '+day.replaceAll('-','.'));return node
+ put('.credit',item.by==='日帧'?'':item.by);
+ const longest=Math.max(...item[lang].split('\n').map(x=>[...x].length));
+ if(lang==='zh'&&longest>10)q('.verse').style.fontSize=Math.max(5.1,82/longest)+'cqw';
+ return node
 }
 const examples=[['春节','2027-02-06'],['元旦','2027-01-01'],['高考','2026-06-07'],['鲁米','2027-01-04'],['贝克尔','2027-01-07'],['一茶','2027-01-12'],['泰戈尔','2027-01-17']];
 let follows=false;
@@ -84,6 +80,10 @@ function refresh(){
  const day=val('date');if(!day||!el('date').validity.valid)return;
  const item=choose(catalog,day,{region:code,mood:val('mood'),personal:!!val('personal'),weather:val('weather')});
  const fact=catalog.days[code]?.[day],card=paint(day,code,val('language'),item);
+ const original=document.querySelector('.original');
+ original.lang=val('language')==='en'?'zh':item.lang||'zh';original.textContent=val('language')==='en'?item.zh:item.original||item.aside||'';
+ document.querySelector('.author').textContent=item.by;
+ document.querySelector('.fact').textContent=fact?fact.name+(fact.kind==='workday'?' · 补班':''):'';
  card.classList.add('turn');el('current').replaceChildren(card);
  el('source').href=catalog.sources[item.source];el('basis').hidden=!fact;if(fact)el('basis').href=catalog.sources[fact.source];
  el('where').textContent=country(code)+' · '+(follows?'当地今天':'指定日期');

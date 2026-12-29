@@ -110,6 +110,8 @@ public class MainActivity extends Activity {
   }
 
   void shell(String title) {
+    getWindow().setStatusBarColor(BG);
+    getWindow().setNavigationBarColor(BG);
     ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(true);
     scroll.setBackgroundColor(BG);
@@ -639,9 +641,17 @@ public class MainActivity extends Activity {
     visibleSignature = dateSignature();
     cardDate = d;
     shell(t("小毛日签", "Xiaomao · Daily"));
+    final int paper = 0xfffffdf9;
+    ((View) page.getParent()).setBackgroundColor(paper);
+    getWindow().setStatusBarColor(paper);
+    getWindow().setNavigationBarColor(paper);
+    TextView heading = (TextView) page.getChildAt(0);
+    heading.setTextSize(14);
+    heading.setTypeface(Typeface.create("serif", Typeface.NORMAL));
     button(page, t("‹ 返回", "‹ Back"), this::home);
-    JSONObject c = catalog.select(store, d);
-    page.addView(new DailyArt(this, c, d), new LinearLayout.LayoutParams(-1, dp(490)));
+    final JSONObject readingCard = catalog.select(store, d);
+    page.addView(
+        new DailyArt(this, readingCard, d, true), new LinearLayout.LayoutParams(-1, dp(490)));
     LinearLayout nav = new LinearLayout(this);
     page.addView(nav);
     button(nav, t("前一天", "Previous day"), () -> daily(d.minusDays(1)));
@@ -656,6 +666,54 @@ public class MainActivity extends Activity {
       item.setMinHeight(dp(44));
       item.setTextSize(13);
     }
+    button(page, t("出处与更多", "Sources & details"), () -> dailyDetails(readingCard, d));
+    // Daily actions stay ordinary text controls on the same warm page.
+    for (int i = 0; i < page.getChildCount(); i++) {
+      View child = page.getChildAt(i);
+      if (child instanceof TextView && child != heading) {
+        child.setBackgroundColor(Color.TRANSPARENT);
+        child.setElevation(0);
+      }
+    }
+    for (int i = 0; i < nav.getChildCount(); i++) {
+      nav.getChildAt(i).setBackgroundColor(Color.TRANSPARENT);
+      nav.getChildAt(i).setElevation(0);
+    }
+  }
+
+  void dailyDetails(JSONObject card, LocalDate day) {
+    StringBuilder details = new StringBuilder(day.toString());
+    JSONObject fact = catalog.day(store, day);
+    if (fact != null)
+      details
+          .append("\n\n")
+          .append(fact.optString("name"))
+          .append(" · ")
+          .append(fact.optString("kind"));
+    details.append("\n\n").append(card.optString("zh").replace("\\n", "\n"));
+    String original = card.optString("original").replace("\\n", "\n");
+    if (!original.isEmpty() && !original.equals(card.optString("zh")))
+      details.append("\n\n").append(t("原文", "Original")).append("\n").append(original);
+    if (!card.optString("en").isEmpty())
+      details.append("\n\n").append(card.optString("en").replace("\\n", "\n"));
+    details.append("\n\n").append(card.optString("by"));
+    String aside = card.optString(en ? "asideEn" : "aside", card.optString("aside"));
+    if (!aside.isEmpty()) details.append("\n\n").append(aside.replace("\\n", "\n"));
+    String source = card.optString("source");
+    JSONObject sources = catalog.root.optJSONObject("sources");
+    if (sources != null) source = sources.optString(source, source);
+    if (!source.isEmpty()) details.append("\n\n").append(source);
+    TextView content = text(details.toString(), 17, INK);
+    content.setPadding(dp(24), dp(20), dp(24), dp(24));
+    content.setTextIsSelectable(true);
+    content.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(content);
+    new AlertDialog.Builder(this)
+        .setTitle(t("出处与更多", "Sources & details"))
+        .setView(scroll)
+        .setPositiveButton(t("完成", "Done"), null)
+        .show();
   }
 
   static byte[] read(InputStream in, int max) throws IOException {
@@ -905,9 +963,15 @@ public class MainActivity extends Activity {
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     final Bitmap art;
     final RectF artBounds = new RectF(8, 145, 332, 361);
+    final boolean reading;
 
     DailyArt(Context context, JSONObject content, LocalDate date) {
+      this(context, content, date, false);
+    }
+
+    DailyArt(Context context, JSONObject content, LocalDate date, boolean reading) {
       super(context);
+      this.reading = reading;
       card = content;
       day = date;
       art = catalog.art(content.optInt("art"));
@@ -919,6 +983,15 @@ public class MainActivity extends Activity {
               + content.optString("aside")
               + " "
               + normalize(content.optString("original")));
+      if (reading)
+        setContentDescription(
+            day
+                + " "
+                + normalize(content.optString(en ? "en" : "zh"))
+                + " "
+                + content.optString("by")
+                + " "
+                + content.optString("seal"));
     }
 
     String normalize(String value) {
@@ -1066,6 +1139,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDraw(Canvas canvas) {
       super.onDraw(canvas);
+      if (reading) {
+        drawReading(canvas);
+        return;
+      }
       float scale = Math.min(getWidth() / 340f, getHeight() / 490f);
       canvas.save();
       canvas.translate((getWidth() - 340 * scale) / 2, 0);
@@ -1171,6 +1248,62 @@ public class MainActivity extends Activity {
             10,
             MUTED,
             Typeface.create("sans-serif", Typeface.NORMAL));
+      canvas.restore();
+    }
+
+    void drawReading(Canvas canvas) {
+      float scale = Math.min(getWidth() / 340f, getHeight() / 490f);
+      canvas.save();
+      canvas.translate((getWidth() - 340 * scale) / 2, 0);
+      canvas.scale(scale, scale);
+      paint.setShader(null);
+      paint.setColor(INK);
+      paint.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+      paint.setTextSize(11);
+      String month =
+          day.format(DateTimeFormatter.ofPattern("MMMM", Locale.UK)).toUpperCase(Locale.ROOT);
+      canvas.drawText(month, 317 - paint.measureText(month), 28, paint);
+      paint.setTextSize(83);
+      String date = Integer.toString(day.getDayOfMonth());
+      canvas.drawText(date, 320 - paint.measureText(date), 105, paint);
+      paint.setTextSize(11);
+      String weekday =
+          day.format(DateTimeFormatter.ofPattern("EEEE", en ? Locale.UK : Locale.CHINA));
+      canvas.drawText(weekday, 317 - paint.measureText(weekday), 129, paint);
+
+      String mark =
+          card.optString("seal", "日帧").replaceFirst("^宜[ ·：:]*", "").replaceAll("\\s", "");
+      int[] glyphs = mark.codePoints().toArray();
+      float sealHeight = Math.max(32, 14 * glyphs.length + 12);
+      paint.setColor(0xffa73628);
+      canvas.drawRect(22, 34, 42, 34 + sealHeight, paint);
+      paint.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+      paint.setTextSize(11);
+      paint.setColor(0xfffffdf9);
+      for (int i = 0; i < glyphs.length; i++) {
+        String glyph = new String(Character.toChars(glyphs[i]));
+        canvas.drawText(glyph, 32 - paint.measureText(glyph) / 2, 49 + i * 14, paint);
+      }
+
+      if (art != null) {
+        paint.setColorFilter(new LightingColorFilter(0xfffffdf9, 0));
+        canvas.drawBitmap(art, null, new RectF(0, 245, 340, 472), paint);
+        paint.setColorFilter(null);
+      }
+      horizontal(
+          canvas,
+          normalize(card.optString(en ? "en" : "zh")),
+          new RectF(22, 164, 318, 239),
+          en ? 24 : 27,
+          INK,
+          handwriting(en ? "DayLatin" : "DayNote"));
+      String credit = card.optString("by");
+      if (!credit.isEmpty()
+          && !credit.equals("日帧")
+          && !credit.equals("FrameDate")
+          && !"studio".equals(card.optString("source"))) {
+        horizontal(canvas, credit, new RectF(22, 472, 318, 490), 10, MUTED, Typeface.SERIF);
+      }
       canvas.restore();
     }
   }

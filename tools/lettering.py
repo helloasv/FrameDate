@@ -30,7 +30,7 @@ for alias,name,filename,digest,text in sources:
         if not target.is_file():
             run(['curl','--fail','--location','--silent','--show-error','--max-time','60',url+source,'-o',str(target)],check=True)
     assert hashlib.sha256(ttf.read_bytes()).hexdigest()==digest, 'Review upstream changes before rebuilding'
-    notices.append(alias+' is a renamed subset of '+filename.replace('%5B','[').replace('%5D',']')+'\n'+url+filename+'\n\n'+license_path.read_text(encoding='utf-8-sig').strip())
+    notices.append(alias+' is a renamed subset of '+filename.replace('%5B','[').replace('%5D',']')+'\n'+url+filename+'\n\n'+'\n'.join(line.rstrip() for line in license_path.read_text(encoding='utf-8-sig').strip().splitlines()))
     font=TTFont(ttf,recalcTimestamp=False)
     if 'fvar' in font:
         font=instantiateVariableFont(font,{'wght':520},inplace=True)
