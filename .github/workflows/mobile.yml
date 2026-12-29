@@ -13,6 +13,9 @@ on:
       - 'package*.json'
       - '!android/**/*.md'
       - '!ios/**/*.md'
+      - '!ios/CaptureTests/**'
+      - '!ios/App/CaptureWidgetsView.swift'
+      - '!ios/Shared/CaptureFixture.swift'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -91,7 +94,7 @@ jobs:
   ios:
     needs: catalog
     if: needs.catalog.outputs.check_ios == 'true'
-    runs-on: ${{ inputs.apple_runner || 'macos-26' }}
+    runs-on: ${{ inputs.apple_runner || 'macos-26-intel' }}
     timeout-minutes: 25
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -107,11 +110,24 @@ jobs:
           export DEVELOPER_DIR="$XCODE/Contents/Developer"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           xcodebuild -version
-          command -v xcodegen || brew install xcodegen
-          xcodegen generate
+          bash ../.github/scripts/iphone-xcodegen.sh
       - name: Build app, extension and tests
         run: xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath "$RUNNER_TEMP/FD" CODE_SIGNING_ALLOWED=NO build-for-testing
       - name: Run unit tests on iPhone simulator
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in reversed(list(json.load(sys.stdin)["devices"].items())) if "iOS-" in k for d in v if d["name"].startswith("iPhone")))')
           xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphonesimulator -destination "platform=iOS Simulator,id=$DEVICE" -configuration Debug -derivedDataPath "$RUNNER_TEMP/FD" CODE_SIGNING_ALLOWED=NO test-without-building
+      - name: Verify unsigned device Release without capture data
+        run: |
+          set -euo pipefail
+          xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphoneos -destination 'generic/platform=iOS' -configuration Release -derivedDataPath "$RUNNER_TEMP/Release" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/Release/Build/Products/Release-iphoneos/FrameDate.app"
+          for bundle in "$app" "$app/PlugIns/FrameDateWidget.appex"; do
+            executable=$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")
+            if grep -aqE 'CaptureFixture|FrameDateWidgets|FrameDateDaily' "$bundle/$executable"; then
+              echo "Unexpected simulator code in $executable" >&2
+              exit 1
+            fi
+            cmp "$bundle/catalog.json" ../shared/catalog.json
+            shasum -a 256 "$bundle/$executable"
+          done

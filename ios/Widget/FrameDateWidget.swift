@@ -6,21 +6,40 @@ struct DayEntry: TimelineEntry {
     let archive: Archive
     let catalog: Catalog
     let unavailable: Bool
-    var day: CivilDay { CivilDay(date: date, zone: archive.preferences.zone) }
+    var day: CivilDay {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return CaptureFixture.today
+        #else
+        return CivilDay(date: date, zone: archive.preferences.zone)
+        #endif
+    }
     var event: FrameEvent? { archive.events.sorted { a, b in
         if a.pinned != b.pinned { return a.pinned }
         return abs((try? a.describe(today: day).days) ?? 0) < abs((try? b.describe(today: day).days) ?? 0)
     }.first }
 }
 struct DayProvider: TimelineProvider {
-    func placeholder(in context: Context) -> DayEntry { DayEntry(date: Date(), archive: Archive(), catalog: Catalog.load(), unavailable: false) }
+    func placeholder(in context: Context) -> DayEntry {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return entry(at: CaptureFixture.date)
+        #else
+        return DayEntry(date: Date(), archive: Archive(), catalog: Catalog.load(), unavailable: false)
+        #endif
+    }
     func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) { completion(entry(at: Date())) }
     private func entry(at date: Date) -> DayEntry {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return DayEntry(date: CaptureFixture.date, archive: CaptureFixture.archive, catalog: CaptureFixture.catalog, unavailable: false)
+        #else
         do { return DayEntry(date: date, archive: try LocalFiles.read(), catalog: Catalog.load(), unavailable: false) }
         catch { return DayEntry(date: date, archive: Archive(), catalog: Catalog.load(), unavailable: true) }
+        #endif
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
         let first = entry(at: Date())
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        completion(Timeline(entries: [first], policy: .never))
+        #else
         var c = Calendar(identifier: .gregorian); c.timeZone = first.archive.preferences.zone
         let start = c.startOfDay(for: first.date)
         var entries = [first]
@@ -30,12 +49,19 @@ struct DayProvider: TimelineProvider {
             }
         }
         completion(Timeline(entries: entries, policy: .atEnd))
+        #endif
     }
 }
 
 struct FrameWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
     let entry: DayEntry
+    #if FRAMEDATE_HOST
+    var previewFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { previewFamily ?? widgetFamily }
+    #else
+    private var family: WidgetFamily { widgetFamily }
+    #endif
     var body: some View {
         HStack(spacing: 13) {
             VStack(alignment: .leading, spacing: 7) {
@@ -74,11 +100,17 @@ struct FrameWidgetView: View {
                     }.frame(maxWidth: .infinity)
                 }
             }
-        }.containerBackground(Color(red: 0.91, green: 0.925, blue: 0.94), for: .widget)
+        }
+        #if FRAMEDATE_HOST && FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        .background(Color(red: 0.91, green: 0.925, blue: 0.94))
+        #else
+        .containerBackground(Color(red: 0.91, green: 0.925, blue: 0.94), for: .widget)
             .widgetURL(entry.event.map { URL(string: "framedate://event/\($0.id.uuidString)")! } ?? URL(string: "framedate://home")!)
+        #endif
     }
 }
 
+#if !FRAMEDATE_HOST
 @main struct FrameDateWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "FrameDateDay", provider: DayProvider()) { entry in FrameWidgetView(entry: entry) }
@@ -87,3 +119,5 @@ struct FrameWidgetView: View {
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
+
+#endif

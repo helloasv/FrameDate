@@ -6,18 +6,35 @@ import WidgetKit
 @MainActor final class EventStore: ObservableObject {
     @Published private(set) var archive = Archive()
     @Published var message: String?
+    #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+    @Published var catalog = CaptureFixture.catalog
+    #else
     @Published var catalog = Catalog.load()
+    #endif
     @Published var reminderStatus = "未排程"
     @Published private(set) var blocked = false
     private var notificationGeneration = 0
     private var lastEnvironment = ""
     init() { reload() }
     func reload() {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        archive = CaptureFixture.archive; blocked = false; message = nil
+        return
+        #endif
         do { archive = try LocalFiles.read(); blocked = false }
         catch { blocked = true; message = error.localizedDescription }
     }
-    var today: CivilDay { CivilDay(date: Date(), zone: archive.preferences.zone) }
+    var today: CivilDay {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return CaptureFixture.today
+        #else
+        return CivilDay(date: Date(), zone: archive.preferences.zone)
+        #endif
+    }
     func refreshEnvironment() {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return
+        #endif
         let key = today.text + "|" + archive.preferences.zone.identifier + "|" + (Locale.current.region?.identifier ?? "")
         guard key != lastEnvironment else { return }
         lastEnvironment = key
@@ -33,6 +50,9 @@ import WidgetKit
         return a.id.uuidString < b.id.uuidString
     } }
     func commit(_ value: Archive) {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        archive = value; return
+        #endif
         guard !blocked else { message = "当前数据不能安全写入，请先导出原文件并恢复有效备份。"; return }
         do { try LocalFiles.write(value); archive = value; WidgetCenter.shared.reloadAllTimelines(); Task { await synchronizeReminders(request: false) } }
         catch { message = error.localizedDescription }
@@ -45,6 +65,9 @@ import WidgetKit
     }
     func remove(_ id: UUID) { var a = archive; a.events.removeAll { $0.id == id }; commit(a) }
     func eraseEvents() {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        archive.events = []; return
+        #endif
         guard !blocked else { message = "请先恢复有效备份，再删除记录。"; return }
         do {
             var value = archive; value.events = []
@@ -60,6 +83,9 @@ import WidgetKit
     }
     func preferences(_ p: Preferences) { var a = archive; a.preferences = p; commit(a) }
     func imported(_ data: Data) {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        if let value = try? LocalFiles.decode(data) { archive = value }; return
+        #endif
         do {
             let value = try LocalFiles.decode(data)
             // Explicit user import may repair a corrupt file, preserving its original bytes.
@@ -74,10 +100,16 @@ import WidgetKit
         } catch { message = error.localizedDescription }
     }
     func exported() throws -> Data {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return try JSONEncoder().encode(archive)
+        #endif
         let path = try LocalFiles.url()
         return FileManager.default.fileExists(atPath: path.path) ? try Data(contentsOf: path) : try JSONEncoder().encode(archive)
     }
     func synchronizeReminders(request: Bool) async {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        reminderStatus = "截图演示 · 提醒关闭"; return
+        #endif
         notificationGeneration += 1
         let generation = notificationGeneration
         let center = UNUserNotificationCenter.current()
@@ -114,6 +146,9 @@ import WidgetKit
         reminderStatus = latest.map { "已排程 \(count) 条，覆盖至 \(CivilDay(date: $0, zone: p.zone).text)；打开应用续排" } ?? "没有未来 9:00 的待提醒事件"
     }
     func refreshCatalog() async {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return
+        #endif
         do {
             let url = URL(string: "https://raw.githubusercontent.com/helloasv/FrameDate/main/shared/catalog.json")!
             let (stream, response) = try await URLSession.shared.bytes(from: url)
@@ -128,6 +163,9 @@ import WidgetKit
         } catch { message = "更新失败，继续使用上次有效内容：\(error.localizedDescription)" }
     }
     func refreshWeather(city: String) async {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        return
+        #endif
         let cities: [String: (Double, Double)] = ["北京": (39.90, 116.41), "上海": (31.23, 121.47), "伦敦": (51.51, -0.13), "纽约": (40.71, -74.01)]
         guard let point = cities[city] else { return }
         struct Response: Decodable { struct Daily: Decodable { let time: [String]; let weather_code: [Int] }; let daily: Daily }

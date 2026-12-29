@@ -8,7 +8,7 @@ import Combine
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
-            HomeView().environmentObject(store)
+            rootView.environmentObject(store)
                 .environment(\.calendar, store.archive.preferences.calendar)
                 .environment(\.timeZone, store.archive.preferences.zone)
                 .tint(.orange)
@@ -17,6 +17,17 @@ import Combine
                 .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in store.refreshEnvironment() }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in store.refreshEnvironment() }
         }
+    }
+    @ViewBuilder private var rootView: some View {
+        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-FrameDateWidgets") {
+            CaptureWidgetsView()
+        } else {
+            HomeView()
+        }
+        #else
+        HomeView()
+        #endif
     }
 }
 
@@ -39,6 +50,10 @@ struct HomeView: View {
     @State private var category = "全部"
     @State private var selected: UUID?
     @State private var path: [UUID] = []
+    #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+    @State private var captureDaily = false
+    @State private var captureDidNavigate = false
+    #endif
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
@@ -49,7 +64,11 @@ struct HomeView: View {
                             Text(store.today.text).font(.caption.monospaced()).foregroundStyle(.secondary)
                         }
                         Spacer()
+                        #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+                        NavigationLink(isActive: $captureDaily) { DailyView() } label: { Image(systemName: "book").padding(12) }.modifier(RaisedButton())
+                        #else
                         NavigationLink { DailyView() } label: { Image(systemName: "book").padding(12) }.modifier(RaisedButton())
+                        #endif
                         NavigationLink { SettingsView() } label: { Image(systemName: "ellipsis").padding(12) }.modifier(RaisedButton()).accessibilityLabel("设置")
                         Button { adding = true } label: { Image(systemName: "plus").padding(12) }.modifier(RaisedButton()).accessibilityLabel("添加日子")
                     }
@@ -76,6 +95,13 @@ struct HomeView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .sheet(isPresented: $adding) { EventEditor(event: FrameEvent(title: "", date: store.today.text)) }
                 .navigationDestination(for: UUID.self) { id in EventDetail(eventID: id) }
+                #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+                .onAppear {
+                    guard !captureDidNavigate else { return }
+                    captureDidNavigate = true
+                    captureDaily = ProcessInfo.processInfo.arguments.contains("-FrameDateDaily")
+                }
+                #endif
                 .onOpenURL { url in
                     guard url.scheme == "framedate", url.host == "event", let id = UUID(uuidString: url.lastPathComponent), store.archive.events.contains(where: { $0.id == id }) else { return }
                     path = [id]
