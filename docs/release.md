@@ -4,9 +4,9 @@
 
 ## 当前放行状态
 
-尚未开通 Apple Developer Program，运营主体待确定；未核实签名 Team、证书或描述文件，暂无有效签名 IPA、TestFlight 或上架版本。用户选择自有服务器托管 `date.thelinkfx.com`，拟用隐私 `https://date.thelinkfx.com/privacy/` 与公开支持 `https://date.thelinkfx.com/support/`；DNS、TLS、部署内容和公网移动访问尚未验证，不能作为已上线网站填写验收结果。v1 无账号，不建设登录 UI 或同步后端。未来可选同步见[架构预留](account-sync.md)。
+尚未开通 Apple Developer Program，运营主体待确定；未核实签名 Team、证书或描述文件，暂无有效签名 IPA、TestFlight 或上架版本。日帧使用自有服务器托管 `date.thelinkfx.com`，拟用隐私 `https://date.thelinkfx.com/privacy/` 与公开支持 `https://date.thelinkfx.com/support/`。网站文件已在服务器回环地址按 SHA-256 验证。DNS、TLS 和公网移动访问仍待验证。v1 无账号，不建设登录 UI 或同步后端。未来可选同步见[架构预留](account-sync.md)。
 
-`e2327eb` 的源码变化含无纸面背景小组件、共享水彩裁切、照片边缘揭晓与主动预览、首页/详情/日签细化、应用内隐私支持和天气逐次确认、随包隐私清单及离线归档校验工具。旧 0.1.0 模拟器截图和未签名设备编译记录不证明本候选构建已通过。按[iOS 说明](../ios/README.md)重跑原生验证，再按[本机签名归档手册](ios-archive.md)执行；无会员或签名材料即停在签名前，不上传。
+`e2327eb` 的源码变化含无纸面背景小组件、共享水彩裁切、照片边缘揭晓与主动预览、首页/详情/日签细化、应用内隐私支持和天气逐次确认、随包隐私清单及离线归档校验工具。[Xcode 26.6 构建记录](https://github.com/helloasv/FrameDate/actions/runs/52476407818)已通过模拟器测试及主应用、组件的未签名设备版编译与隐私清单格式检查。[归档脚本测试](https://github.com/helloasv/FrameDate/actions/runs/52477757512)独立验证隔离目录包含工程需要的日期样例。按[iOS 说明](../ios/README.md)重跑原生验证，再按[本机签名归档手册](ios-archive.md)执行；无会员或签名材料即停在签名前，不上传。
 
 ## 固定身份与构建
 
@@ -61,7 +61,7 @@ iOS 当前提醒只排最近 60 条未来 09 时事件，打开应用后续排�
 
 天气数据署名为 Open-Meteo.com，采用 CC BY 4.0。当前免费端点限非商业用途。收费、广告、商业主体用途或调用量变化前核查授权与方案，不因应用免费就推定合规。不擅自购买服务或把服务密钥嵌入客户端。[Open-Meteo 使用条件](https://open-meteo.com/en/terms)
 
-发布前由所有者确定运营主体、隐私联系人和有效日期，将支持与隐私内容部署成稳定、公开、无需登录的 HTTPS 网页，实测移动浏览器可访问，再把真实 URL 写入后台。拟用自托管域名须先完成 DNS、TLS、内容部署及无登录移动访问验证；仓库 Markdown 和未部署网页都不算已可用网站。补全支持邮箱、分级、出口合规、内容授权、商店联系信息与审核说明。审核说明描述离线使用、照片选择、可选联网、备份差异、提醒和组件限制，无登录就不要编造演示账号。
+发布前由所有者确定运营主体、隐私联系人和有效日期，将支持与隐私内容部署成稳定、公开、无需登录的 HTTPS 网页，实测移动浏览器可访问，再把真实 URL 写入后台。自托管域名须先完成 DNS、TLS 及无登录移动访问验证。支持邮箱 [chizongwang@gmail.com](mailto:chizongwang@gmail.com) 需实测收发。补全分级、出口合规、内容授权、商店联系信息与审核说明。审核说明描述离线使用、照片选择、可选联网、备份差异、提醒和组件限制，无登录就不要编造演示账号。
 
 中国大陆分发单独放行。由主体向平台及主管部门核实适用的 APP/ICP 备案、主体一致性、图文内容出版资质和其他分类要求，保留答复及材料。内置诗文、插画及其制作方式应如实说明，必要时核查合成内容标识和相关材料，不能因工具离线或免费推定豁免。Android 国内渠道另按各店现行要求核查，不以 Play 通过替代。材料未核定前不选择中国大陆地区。[Apple 中国大陆合规说明](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)
 

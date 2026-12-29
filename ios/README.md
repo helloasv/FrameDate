@@ -1,6 +1,6 @@
 # 日帧 iOS 原生应用
 
-SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`e2327eb`）；Android 仍为 0.1.0 (1)。以下历史构建证据不代表此候选已通过验证。[GitHub macOS 构建与测试](https://github.com/helloasv/FrameDate/actions/runs/52456173286/job/162273819212) 已使用 Xcode 26.6 通过模拟器构建和 XCTest。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
+SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`e2327eb`）；Android 仍为 0.1.0 (1)。[本次 Xcode 26.6 检查](https://github.com/helloasv/FrameDate/actions/runs/52476407818/job/162340193371) 已通过模拟器 XCTest 和主应用、组件的未签名设备版 Release 编译。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
 
 在 Mac 安装完整 Xcode 并完成首次启动，安装 XcodeGen（例如 `brew install xcodegen`）。在仓库根目录运行：
 
@@ -52,7 +52,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 中文模式默认保留中文诗句在画内；可选 `original` 与中文不同时，画旁增加原语言衬线文字区并支持阿拉伯语、波斯语、希伯来语等从右向左排列。`lang`、`aside`、`source` 均可缺省，旧目录继续可读；署名与旁白保留，英文模式仍可单独选择。中号小组件可在设置中主动切换为事件照片，始终遵守隐私隐藏与工作事件纯文字规则。原文排版、所有地区覆盖和跨时区刷新仍需 Mac/真机视觉验收。
 
-小号与中号 WidgetKit 只读共享数据，预排未来八个本地午夜。应用修改后调用 reloadAllTimelines，实际更新时间仍由系统决定。点击组件打开对应事件。隐私模式同时隐藏标题与照片。数字固定在左侧；D-1 / D0 右侧固定事件，工作事件用文字，其他日期展示完整图文日签。当前没有可选自动翻面动画，不能承诺定点刷新。
+小号与中号 WidgetKit 只读共享数据，预排未来八个本地午夜。应用修改后调用 reloadAllTimelines，实际更新时间仍由系统决定。点击组件打开对应事件。隐私模式同时隐藏标题与照片。数字固定在左侧；D-1 / D0 右侧固定事件，工作事件用文字，其他日期默认展示插画和两行题句，完整文字见应用内日签。当前没有可选自动翻面动画，不能承诺定点刷新。
 
 提醒为用户开启后请求权限，当日 09:00 的非重复系统日历通知，最多近期 60 条，显示排程数量与最晚日期。每次打开或修改后续排；年度事件不会无限自动续排。09:00 已过的当天不补发。长期不打开、权限撤销、跨时区、系统限制与真机投递需要验收。
 

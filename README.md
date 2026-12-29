@@ -4,9 +4,13 @@
 
 记录值得等的日子。把照片放上桌面，越临近那天，边缘的雾越淡。日历的另一面，是一只系红领巾的小黑猫和今天的一句话。
 
-**0.1.0 源码预览**　iOS 17+ 和 Android 8+。无需注册。尚无商店版本。网页展示设计方向，系统小组件的布局和刷新方式受各平台限制。
+**iOS 1.0.0 (2) 开发候选 · Android 0.1.0 (1) 源码预览**　支持 iOS 17+ 和 Android 8+。无需注册，尚无商店版本。
 
-![小毛的世界日签网页预览 · 春节、西班牙语诗和泰戈尔](docs/screens/seasonal.png)
+在 iPhone 上，打开有照片的日子，点「预览一年显影」就能在 7 秒里看到从一年前到当天的变化。照片中央始终清楚。桌面组件按当天进度显示，水彩纸边会融入底色。
+
+<p><img src="site/assets/home.png" width="30%" alt="iPhone 首页"><img src="site/assets/daily.png" width="30%" alt="春节日签"><img src="site/assets/widget-preview.png" width="30%" alt="组件样式"></p>
+
+上图来自 iPhone 17 模拟器，使用虚构事件。右图为应用内组件样式预览。[官网源码](site/README.md) · [签名归档](docs/ios-archive.md) · [未来可选同步](docs/account-sync.md)
 
 ## 在手机上
 
