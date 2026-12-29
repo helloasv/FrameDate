@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=(pathName,enc='utf8')=>fs.readFileSync(path.join(root,pathName),enc);
 const catalog=JSON.stringify(require('../shared/engine.cjs').validate(require('../shared/catalog.json'))).replaceAll('<','\\u003c');
-const page=read('prototype/season.html')
+const page=require('../prototype/lettering.cjs')(read('prototype/season.html'))
  .replace('/*ENGINE*/',()=>read('shared/engine.cjs'))
  .replace('/*CATALOG*/',()=>catalog)
  .replace('POETRY_ATLAS',()=>read('prototype/media/poetry.webp','base64'))

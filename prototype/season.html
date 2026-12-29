@@ -2,23 +2,23 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日帧 · 小毛的世界日签</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#242724;background:#eeefed;font:14px system-ui,-apple-system,"Microsoft Yahei",sans-serif;--c:#ac3829;--book:"Songti SC","Noto Serif CJK SC",SimSun,serif;--hand:"Kaiti SC",KaiTi,STKaiti,var(--book)}
+*{box-sizing:border-box}body{margin:0;color:#242724;background:#eeefed;font:14px system-ui,-apple-system,"Microsoft Yahei",sans-serif;--c:#ac3829;--book:"Songti SC","Noto Serif CJK SC",SimSun,serif;--hand:DayNote,"Kaiti SC",KaiTi,STKaiti,var(--book)}
 main{width:min(960px,94%);margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(32px,6vw,94px);min-height:100svh;align-items:center;padding:36px 0}
 article{container-type:inline-size;isolation:isolate;position:relative;min-width:0;background:#fff;border-radius:4px;padding:0 0 6%;box-shadow:0 1px 2px #1822190c,2px 12px 26px -9px #1c271d26,0 25px 46px -24px #26342026}
 header{display:flex;justify-content:space-between;align-items:start;margin:0 7% 2%;padding:7% 0 0;min-height:38cqw}
 .ink{font:600 4cqw/1.4 var(--book);letter-spacing:.12em}.ink span{display:block;margin-top:1.8cqw;font:italic 3.2cqw Georgia,serif;letter-spacing:.02em;color:#776e5f}
 h1{margin:0;font:500 24cqw/.82 "Times New Roman",serif;letter-spacing:-.08em;margin-right:1cqw;color:#242523}.month{text-align:right;font:3.55cqw/1.5 Georgia,serif;letter-spacing:.16em}.date{text-align:right}.weekday{font:3.1cqw/1.8 var(--book);letter-spacing:.03em;margin-top:1cqw}.fact{margin:5cqw 0 0;color:var(--c);font:4cqw/1.45 var(--book);max-width:54cqw;overflow-wrap:anywhere}
 .art{position:relative;aspect-ratio:1.5;background-size:200% 200%;background-repeat:no-repeat;box-shadow:inset 0 0 2.2cqw 1.2cqw white;display:flex;align-items:flex-start;padding:4cqw 7cqw;gap:2cqw}
-.verse{white-space:pre-line;font:5.2cqw/1.5 var(--hand);letter-spacing:.02em;text-shadow:0 0 1cqw white,0 0 2cqw white}
-.vertical .verse{writing-mode:vertical-rl;letter-spacing:.09em;line-height:1.52;white-space:pre}
+.verse{white-space:pre-line;font:6.4cqw/1.31 var(--hand);letter-spacing:.015em;font-synthesis:none;text-shadow:0 0 1cqw white,0 0 2cqw white}
+.inkbrush .verse{font-family:DayInk,var(--hand)}.vertical .verse{writing-mode:vertical-rl;letter-spacing:.025em;line-height:1.42;white-space:pre}
 .vertical{flex-direction:row-reverse;justify-content:flex-end}
-.seal{font:3.2cqw/1 var(--book);color:#fff8ee;letter-spacing:.1em;background:#b03827;padding:1.4cqw .9cqw;border-radius:.55cqw;box-shadow:inset 0 0 0 .3cqw #a53021,inset 0 0 0 .48cqw #fff8ee;writing-mode:vertical-rl;transform:rotate(-3deg);flex:none}
-.bottom{align-items:flex-end;background-origin:border-box}.bottom:before{content:"";position:absolute;inset:57% 0 0;pointer-events:none;background:linear-gradient(0deg,#fffc 7%,#ffffffa6 55%,transparent)}.art>*{position:relative}.bottom .verse{font-size:4.55cqw}
-.en .verse{font:italic 4.8cqw/1.25 Georgia,serif;letter-spacing:0}.en .seal{display:none}.en{padding-top:3cqw}
+.seal{font:3.2cqw/1 var(--book);color:#fff8ee;letter-spacing:0;background:#ae3323;padding:1.5cqw .95cqw;border-radius:.55cqw;box-shadow:inset 0 0 0 .3cqw #a53021,inset 0 0 0 .48cqw #fff8ee;writing-mode:vertical-rl;margin-top:.9cqw;flex:none}
+.bottom{align-items:flex-end;background-origin:border-box}.bottom:before{content:"";position:absolute;inset:57% 0 0;pointer-events:none;background:linear-gradient(0deg,#fffc 7%,#ffffffa6 55%,transparent)}.art>*{position:relative}.bottom .verse{font-size:5.9cqw}.bottom .seal{margin-bottom:1cqw}
+.en .verse{font:6.2cqw/1.07 DayLatin,Georgia,serif;letter-spacing:0}.en .seal{display:none}.en{padding-top:3cqw}
 .words{margin:3cqw 7cqw 0;min-height:12cqw;display:flex;flex-direction:column;justify-content:center}
-.original{white-space:pre-line;font:italic 4.35cqw/1.34 Georgia,"Times New Roman",serif;color:#514638;overflow-wrap:anywhere}
-.original:lang(ja),.original:lang(fa),.original:lang(zh){font:4.1cqw/1.55 var(--hand);font-style:normal}.original:lang(fa){font-family:"Times New Roman",serif;font-size:4.9cqw}
-.credit{font:3.1cqw/1.4 var(--book);color:#726859;margin-top:2cqw}.foot{display:flex;justify-content:space-between;align-items:center;gap:1em;margin:5cqw 7cqw 0;border-top:1px solid #dad8d2;padding-top:3.3cqw;color:#514938;font:2.85cqw var(--book)}
+.original{white-space:pre-line;font:5.45cqw/1.15 DayLatin,Georgia,"Times New Roman",serif;color:#514638;overflow-wrap:anywhere}
+.original:lang(ja),.original:lang(fa),.original:lang(zh){font:4.9cqw/1.35 var(--hand);font-style:normal}.original:lang(ja){font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:4cqw}.original:lang(fa){font-family:"Times New Roman",serif;font-size:4.9cqw}
+.credit{font:3.15cqw/1.4 var(--book);color:#726859;margin-top:2cqw}.foot{display:flex;justify-content:space-between;align-items:center;gap:1em;margin:5cqw 7cqw 0;border-top:1px solid #dad8d2;padding-top:3.3cqw;color:#514938;font:2.85cqw var(--book)}
 .foot span:last-child{font:italic 3.25cqw Georgia}
 .panel{min-width:0;padding:12px 4px}.brand{font:italic 18px Georgia;color:#98644d}h2{font:600 29px var(--book);letter-spacing:.08em;margin:10px 0 24px}
 select,input,button{appearance:none;font:inherit;background:#f1f2f0;color:#303832;border:0;border-radius:12px;box-shadow:inset 0 1px 1px #fff,2px 3px 6px #19241a20,-2px -2px 4px #fff;padding:12px;min-height:44px;min-width:0;max-width:100%}
@@ -69,8 +69,9 @@ function paint(day,code,lang,item){
  const a=q('.art'),vertical=item.layout==='vertical'&&lang==='zh'&&[4,6].includes(idx);
  a.classList.add(vertical?'vertical':item.layout==='bottom'?'bottom':'sky',lang);
  a.style.backgroundImage='url('+atlas[idx<4?0:1]+')';a.style.backgroundPosition=(idx%2?'right':'left')+' '+(idx%4<2?'top':'bottom');
+ if(lang==='zh'&&(vertical||[0,2].includes(idx)))a.classList.add('inkbrush');
  put('.verse',item[lang]);put('.seal',item.seal);
- if(vertical)q('.verse').style.fontSize=Math.min(5.5,52/Math.max(...item.zh.split('\n').map(x=>x.length)))+'cqw';
+ if(vertical)q('.verse').style.fontSize=Math.min(6.3,54/Math.max(...item.zh.split('\n').map(x=>x.length)))+'cqw';
  const original=lang==='zh'&&item.original?item.original:lang==='en'?item.zh:item.aside||'';
  q('.original').lang=lang==='en'?'zh':item.lang||'zh';put('.original',original);put('.credit','—  '+item.by);
  put('.foot span',country(code)+'   /   '+day.replaceAll('-','.'));return node

@@ -5,7 +5,7 @@ const css = ['layout.css','editor.css','relief.css'].map(read).join('\n').replac
 const js = 'const ART=['+['sunrise.jpg','field.jpg'].map(name=>JSON.stringify('data:image/jpeg;base64,'+data(name))).join(',')+'];\n'+
   ['dates.js','daily.js','save-day.js','reveal.js','editor.js','app.js'].map(read).join('\n;\n');
 if(/<\/script\s*>/i.test(js))throw Error('Unexpected closing tag');
-const result=read('shell.html').replace('/*STYLE*/',()=>css).replace('/*SCRIPT*/',()=>js)
+const result=require('./lettering.cjs')(read('shell.html'),['DayInk','DayNote']).replace('/*STYLE*/',()=>css).replace('/*SCRIPT*/',()=>js)
   .replace('</head>',()=>'<script type="text/plain" id="credits">'+read('media/NOTICE.md')+'\n'+read('media/OFL.txt')+'</script></head>');
 fs.writeFileSync(path.join(__dirname,'..','FrameDate.html'),result);
 console.log('FrameDate.html',Buffer.byteLength(result),'bytes');

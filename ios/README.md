@@ -21,6 +21,8 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 项目配置从 `project.yml` 生成，签名信息不写入源码。AppIcon 位于 `App/Assets.xcassets/AppIcon.appiconset`。资源直接引用仓库的 `prototype/media/sunrise.jpg`、`poetry.webp`、`shared/season.webp` 与 `shared/catalog.json`，不要复制私人照片到资源目录。图片通过 ImageIO 按四宫格裁切，索引 0–3 对应 poetry，4–7 对应 season。
 
+应用与组件同时打包并通过 `UIAppFonts` 注册 `shared/fonts/DayInk.ttf`、`DayNote.ttf`、`DayLatin.ttf`，随包保留 `Notices.txt`。画内竖排及 0/2 号插画中文使用 DayInk，其他横排中文与旁白使用 DayNote，英文及拉丁字母原文使用 DayLatin；波斯文、日文等原文保持系统字体。不旋转正文或朱印。日期、署名和紧凑组件保留系统字体。资源测试检查字体文件与 PostScript 注册名；Windows 已以字体真实字宽和行高预检 320/393/440 宽的画内文字，SwiftUI 实际渲染和大字模式仍需模拟器/真机验收。
+
 数据为 schemaVersion 1 本地 JSON，序列化在主 actor，验证后原子写入共享容器；更新保留 `.backup`。重复 ID、损坏数据与未来版本会阻止自动写入，导出可取回原始文件。显式导入会保存带唯一后缀的导入前备份再替换。未实现旧 schema 迁移；未知 schema 一律拒绝。导出包含照片，需用户自行保管。系统备份与换机恢复尚待设备验收。
 
 「删除全部日子」同时清理应用容器中已知的自动备份和导入前备份，保留设置与日签资料；用户自行导出的文件与系统备份由用户管理。

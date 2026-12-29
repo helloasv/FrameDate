@@ -16,7 +16,7 @@
     const artwork = new Image();
     artwork.src = imageSource();
     await artwork.decode();
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (document.fonts) await Promise.all([document.fonts.load('72px DayInk'),document.fonts.load('38px DayNote'),document.fonts.ready]);
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 1650;
@@ -38,11 +38,11 @@
     const w = 1080;
     const h = Math.min(720, w * cellHeight / cellWidth);
     c.drawImage(artwork, (index % 2) * cellWidth, Math.floor(index / 2) * cellHeight, cellWidth, cellHeight, 60, 345 + (720 - h) / 2, w, h);
-    c.fillStyle = '#191a19'; c.font = '62px ' + serif;
+    c.fillStyle = '#191a19'; c.font = '72px DayInk,' + serif;
     card.lines.forEach((line, i) => c.fillText(line, 120, 1153 + i * 94));
     c.fillStyle = '#62635f'; c.font = '28px ' + serif;
     c.fillText(card.by + '  ' + card.source, 123, 1322);
-    c.fillStyle = '#8a8982'; c.font = '27px ' + serif;
+    c.fillStyle = '#8a8982'; c.font = '38px DayNote,' + serif;
     c.fillText(card.aside, 123, 1411);
     c.strokeStyle = '#e7e6e2'; c.lineWidth = 1;
     c.beginPath(); c.moveTo(120, 1470); c.lineTo(1080, 1470); c.stroke();
