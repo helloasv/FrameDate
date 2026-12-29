@@ -141,7 +141,7 @@ function daily(s){
   panel(s,'小毛日签',`<article class="leaf">
     <div class="foliodate"><div><span>${month}</span><strong>${iso.slice(8)}</strong><small>${iso.slice(0,4)} · ${weekday(iso)}</small></div>
     <div class="verse"><p>${card.lines.join('<br>')}</p><small>${card.by} ${card.source}</small></div></div>
-    <div class="story-artwork">${Daybook.art(index)}<b><em>宜</em>${card.tag}</b></div>
+    <div class="story-artwork">${Daybook.art(index)}<b>${safe(card.tag)}</b></div>
     <div class="postscript">${card.aside}</div><div class="sign"><i></i>小毛</div>
   </article>
   <div class="leafnav">${btn('前一天','left','day-prev')}<button data-act="day-now">${dayOffset===0?'今天':iso.replaceAll('-','.')}</button>${btn('后一天','right','day-next')}</div>`,

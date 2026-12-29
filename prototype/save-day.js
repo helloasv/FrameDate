@@ -46,9 +46,7 @@
     c.fillText(card.aside, 123, 1411);
     c.strokeStyle = '#e7e6e2'; c.lineWidth = 1;
     c.beginPath(); c.moveTo(120, 1470); c.lineTo(1080, 1470); c.stroke();
-    c.strokeStyle = '#b83f2f'; c.lineWidth = 2; c.strokeRect(121, 1510, 47, 47);
-    c.fillStyle = '#b83f2f'; c.font = '33px ' + serif; c.fillText('宜', 128, 1546);
-    c.fillStyle = '#77766f'; c.font = '29px ' + serif; c.fillText(card.tag, 191, 1545);
+    c.fillStyle = '#b83f2f'; c.font = '29px ' + serif; c.fillText(card.tag, 123, 1545);
     c.textAlign = 'right'; c.font = '37px ' + serif; c.fillText('小毛', 1080, 1546);
     return canvas;
   }

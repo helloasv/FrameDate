@@ -115,7 +115,15 @@ struct DailyView: View {
                                 .environment(\.layoutDirection, card.originalIsRTL ? .rightToLeft : .leftToRight)
                         }
                     }
-                    Text(card.by).font(.footnote)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(card.by).font(.footnote)
+                        if let url = store.catalog.sourceURL(for: card), let host = url.host {
+                            Link(destination: url) {
+                                Label((english ? "Source · " : "出处 · ") + host, systemImage: "arrow.up.right.square")
+                                    .font(.footnote).frame(minHeight: 44)
+                            }
+                        }
+                    }
                     if let aside = card.aside, !aside.isEmpty {
                         Text(aside).font(.custom("DayNote-Regular", size: 23, relativeTo: .body)).lineSpacing(6)
                     }

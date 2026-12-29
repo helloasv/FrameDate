@@ -24,6 +24,13 @@ final class DateTests: XCTestCase {
         let raw = Data(#"{"id":"original","tag":"everyday","art":0,"zh":"中文","en":"English","by":"作者","layout":"sky","seal":"读诗","original":"اصل","lang":"fa","aside":"旁白","source":"出处"}"#.utf8)
         let card = try JSONDecoder().decode(DailyCard.self, from: raw)
         XCTAssertEqual(card.distinctOriginal, "اصل"); XCTAssertTrue(card.originalIsRTL)
+        XCTAssertNil(catalog.sourceURL(for: card))
+        catalog.sources = ["出处": "https://example.org/poem"]
+        XCTAssertEqual(catalog.sourceURL(for: card)?.absoluteString, "https://example.org/poem")
+        for rawURL in ["file:///tmp/source", "http://example.org/", "https://fake@example.org/"] {
+            catalog.sources = ["出处": rawURL]
+            XCTAssertNil(catalog.sourceURL(for: card))
+        }
         let old = Data(#"{"id":"old","tag":"everyday","art":0,"zh":"中文","en":"English","by":"作者","layout":"sky","seal":"读诗"}"#.utf8)
         XCTAssertNil(try JSONDecoder().decode(DailyCard.self, from: old).original)
     }
@@ -35,6 +42,7 @@ final class DateTests: XCTestCase {
         let url = try XCTUnwrap(appBundle.url(forResource: "catalog", withExtension: "json"))
         let catalog = try Catalog.validated(Data(contentsOf: url))
         XCTAssertFalse(catalog.cards.isEmpty)
+        XCTAssertTrue(catalog.cards.allSatisfy { catalog.sourceURL(for: $0) != nil })
         for index in 0...7 { XCTAssertNotNil(Artwork.image(index), "art \(index)") }
         for (file, postScript) in [("DayInk", "DayInk-Regular"), ("DayNote", "DayNote-Regular"), ("DayLatin", "DayLatin-Regular")] {
             XCTAssertNotNil(appBundle.url(forResource: file, withExtension: "ttf"), file)

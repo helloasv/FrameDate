@@ -99,7 +99,7 @@ for(const [i,date] of allDates.entries()){
  assert(current,'Missing scheduled card '+date);
  last=current.art;previous=current.id;
 }
-const catalog={version:1,edition:'2026.12.29.2',zones,days,cards,picks,sources};
+const catalog={version:1,edition:'2026.12.29.3',zones,days,cards,picks,sources};
 validate(catalog);
 if(!fs.existsSync(fixed)&&!process.argv.includes('--candidate'))fs.writeFileSync(fixed,JSON.stringify(picks,null,2)+'\n');
 const dest=path.join(root,upstream.startsWith('tmp')?'tmp/candidates/catalog.json':'shared/catalog.json');

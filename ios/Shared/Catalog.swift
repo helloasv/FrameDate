@@ -30,6 +30,16 @@ struct Catalog: Codable {
     let cards: [DailyCard]
     let picks: [String: String]
     var zones: [String: String]? = nil
+    var sources: [String: String]? = nil
+
+    func sourceURL(for card: DailyCard) -> URL? {
+        guard let key = card.source, let raw = sources?[key],
+              let url = URL(string: raw), url.scheme?.lowercased() == "https",
+              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil
+        else { return nil }
+        return url
+    }
+
     static func validated(_ data: Data) throws -> Catalog {
         guard data.count <= 1_048_576 else { throw StorageError.invalid }
         let value = try JSONDecoder().decode(Catalog.self, from: data)

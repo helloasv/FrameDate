@@ -4,6 +4,18 @@ const assert = require('node:assert/strict');
 const c = require('../shared/catalog.json');
 const {choose, ordinal, localDay, validate, regionFor} = require('../shared/engine.cjs');
 const tag = (day,options={}) => choose(c,day,{region:'CN',...options}).tag;
+test('daily seals and exam copy follow their reading context',()=>{
+  assert.equal(c.cards.find(x=>x.id==='exam-next').tag,'exam-eve');
+  for(const day of ['2026-06-07','2026-06-08']){
+    const card=choose(c,day,{region:'CN'});
+    assert.equal(card.tag,'exam');
+    assert.doesNotMatch(card.zh,/明天|明早/);
+  }
+  for(const card of c.cards)assert.doesNotMatch(card.seal,/^宜/);
+  const spring=choose(c,'2027-02-06',{region:'CN'});
+  assert.equal(spring.seal,'新春');
+  assert.equal(spring.zh,'回家不用带好消息，\n你回来，就是好消息。');
+});
 test('all calendars, schedules and references resolve',()=>{
   assert.equal(validate(c),c);
   assert.equal(Object.keys(c.picks).length,730);

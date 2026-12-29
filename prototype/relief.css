@@ -74,7 +74,7 @@
 .short-daily svg{margin-left:auto}
 .story-art{display:block;aspect-ratio:1.5;background-image:var(--stories);background-size:200% 200%;mix-blend-mode:multiply;flex:none}
 .short-daily .story-art{width:35%}
-.leaf{margin:10px 5.5% 0;border-radius:7px;box-shadow:0 1px 0 #ccc,0 4px 0 -1px #fdfcf8,0 5px 0 -1px #ccc,0 8px 0 -2px #faf9f6,0 10px 14px #25242120;background:#fefdfa;color:#211f1b;padding:6.2cqw 5.7cqw;font-family:var(--bookfont);animation:rise .36s ease-out}
+.leaf{margin:10px 5.5% 0;background:#fefdfa;color:#211f1b;padding:6.2cqw 5.7cqw;font-family:var(--bookfont);animation:rise .36s ease-out}
 .foliodate{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}
 .foliodate>div:first-child{display:grid;justify-items:end}
 .foliodate span{font:4cqw 'Times New Roman',serif;letter-spacing:.08em}
@@ -84,8 +84,7 @@
 .verse small{display:block;font-size:2.95cqw;color:#615b53}
 .story-artwork{position:relative;margin:7cqw 0 5cqw -1cqw}
 .story-artwork .story-art{width:93%}
-.story-artwork b{position:absolute;right:-.6cqw;top:3cqw;writing-mode:vertical-rl;font:600 5.1cqw/1.3 var(--bookfont);letter-spacing:.15em}
-.story-artwork em{display:inline-flex;justify-content:center;align-items:center;margin-bottom:2cqw;border:1px solid #b53727;width:5.9cqw;height:5.9cqw;font:500 4.1cqw/1 var(--bookfont);letter-spacing:0;color:#b53727;border-radius:2px}
+.story-artwork b{display:block;margin-top:2cqw;font:normal 3.8cqw/1.5 var(--bookfont);letter-spacing:.06em;color:#a73628}
 .postscript,.sign{font:4.7cqw/1.45 DayNote,"Kaiti SC",KaiTi,var(--bookfont);letter-spacing:.03em}
 .sign{text-align:right;margin-top:3cqw}
 .leafnav{margin:7cqw 12% 0;display:flex;justify-content:space-between;align-items:center}
