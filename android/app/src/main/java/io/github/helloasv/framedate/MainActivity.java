@@ -846,24 +846,33 @@ public class MainActivity extends Activity {
                 } finally {
                   connection.disconnect();
                 }
-                Catalog.validate(
-                    new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8)));
-                android.util.AtomicFile f =
-                    new android.util.AtomicFile(new File(getFilesDir(), "catalog.json"));
-                FileOutputStream out = null;
-                try {
-                  out = f.startWrite();
-                  out.write(bytes);
-                  f.finishWrite(out);
-                } catch (Exception e) {
-                  if (out != null) f.failWrite(out);
-                  throw e;
+                JSONObject incoming =
+                    new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
+                Catalog.validate(incoming);
+                boolean updated;
+                synchronized (Catalog.class) {
+                  JSONObject current = new Catalog(this).root;
+                  updated = Catalog.preferred(current, incoming) == incoming;
+                  if (updated) {
+                    android.util.AtomicFile f =
+                        new android.util.AtomicFile(new File(getFilesDir(), "catalog.json"));
+                    FileOutputStream out = null;
+                    try {
+                      out = f.startWrite();
+                      out.write(bytes);
+                      f.finishWrite(out);
+                    } catch (Exception e) {
+                      if (out != null) f.failWrite(out);
+                      throw e;
+                    }
+                  }
                 }
                 runOnUiThread(
                     () -> {
                       catalog = new Catalog(this);
                       DateWidget.refresh(this);
-                      Toast.makeText(this, t("内容已更新", "Content updated"), 0).show();
+                      Toast.makeText(this, updated ? t("内容已更新", "Content updated")
+                          : t("已保留当前内容", "Current content kept"), 0).show();
                     });
               } catch (Exception e) {
                 runOnUiThread(

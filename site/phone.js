@@ -70,13 +70,12 @@
 
     let raf = 0, elapsed = 0, remaining = 365, visible = false, automatic = false, interacted = false;
     function focusPhoto() {
-      // Same lens, rim mask and paper veil as try/reveal.js.
-      const a = Math.pow(Math.max(0, Math.min(1, remaining / 365)), .85);
-      const tones = ` saturate(${1 - .34 * a}) contrast(${1 - .13 * a})`;
-      scene.style.setProperty('--phone-lens', a > 0 ? `blur(${scene.clientWidth * .0046 * a}px)${tones}` : 'none');
-      scene.style.setProperty('--phone-rim', a > 0 ? `blur(${scene.clientWidth * .016 * a}px)${tones}` : 'none');
-      scene.style.setProperty('--phone-paper', String(.085 * a));
-      scene.style.setProperty('--phone-mist', String(.56 * a));
+      // Crossfade fixed optical layers. Tiny changes in a CSS blur alone can
+      // round to the same kernel on small screens.
+      const fog = Math.min(1, Math.max(0, remaining / 365));
+      scene.style.setProperty('--phone-soft', String(.90 * fog));
+      scene.style.setProperty('--phone-mist', String(.56 * fog));
+      scene.style.setProperty('--phone-paper', String(.10 * fog));
     }
     function show(days) {
       remaining = Math.max(0, Math.min(365, days));
@@ -132,7 +131,6 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     window.addEventListener('pagehide', pause);
     motion.addEventListener('change', () => { if (motion.matches) pause(); });
-    new ResizeObserver(focusPhoto).observe(scene);
     show(365);
   }
 })();

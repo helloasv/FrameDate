@@ -13,25 +13,61 @@ final class Catalog {
 
   Catalog(Context c) {
     context = c;
-    try {
-      File f = new File(c.getFilesDir(), "catalog.json");
-      byte[] bytes;
+    JSONObject bundled = null, cached = null;
+    try (InputStream in = safeAsset(c)) {
+      bundled = read(in);
+    } catch (Exception ignored) {
+    }
+    // AtomicFile may recover an interrupted write when opening for reading.
+    // Share the refresh lock even for widget reads.
+    synchronized (Catalog.class) {
       try (InputStream in =
-          f.exists() ? new FileInputStream(f) : c.getAssets().open("catalog.json")) {
-        bytes = MainActivity.read(in, 1024 * 1024);
-      }
-      root = new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
-      validate(root);
-    } catch (Exception e) {
-      try (InputStream in = safeAsset(c)) {
-        root =
-            new JSONObject(
-                new String(
-                    MainActivity.read(in, 1024 * 1024), java.nio.charset.StandardCharsets.UTF_8));
-      } catch (Exception ex) {
-        root = new JSONObject();
+          new android.util.AtomicFile(new File(c.getFilesDir(), "catalog.json")).openRead()) {
+        cached = read(in);
+      } catch (Exception ignored) {
       }
     }
+    root = preferred(bundled, cached);
+    if (root == null) root = new JSONObject();
+  }
+
+  static JSONObject read(InputStream in) throws Exception {
+    return new JSONObject(new String(MainActivity.read(in, 1024 * 1024),
+        java.nio.charset.StandardCharsets.UTF_8));
+  }
+
+  // Missing editions are legacy; trailing zero components are equivalent.
+  // Compare digit strings to avoid overflowing on untrusted edition components.
+  static int compareEdition(String left, String right) {
+    if (left.isEmpty() || right.isEmpty())
+      return left.isEmpty() ? (right.isEmpty() ? 0 : -1) : 1;
+    String[] a = left.split("\\."), b = right.split("\\.");
+    for (int i = 0; i < Math.max(a.length, b.length); i++) {
+      String x = (i < a.length ? a[i] : "0").replaceFirst("^0+(?!$)", "");
+      String y = (i < b.length ? b[i] : "0").replaceFirst("^0+(?!$)", "");
+      int order = Integer.compare(x.length(), y.length());
+      if (order == 0) order = x.compareTo(y);
+      if (order != 0) return order;
+    }
+    return 0;
+  }
+
+  static JSONObject validOrNull(JSONObject candidate) {
+    try {
+      validate(candidate);
+      return candidate;
+    } catch (Exception ignored) {
+      return null;
+    }
+  }
+
+  static JSONObject preferred(JSONObject bundled, JSONObject cached) {
+    bundled = validOrNull(bundled);
+    cached = validOrNull(cached);
+    if (bundled == null) return cached;
+    if (cached == null) return bundled;
+    return compareEdition(cached.optString("edition"), bundled.optString("edition")) > 0
+        ? cached : bundled;
   }
 
   static InputStream safeAsset(Context c) throws IOException {
@@ -40,6 +76,9 @@ final class Catalog {
 
   static void validate(JSONObject r) throws Exception {
     if (r.getInt("version") != 1) throw new Exception("Unsupported catalog");
+    if (r.has("edition") && (!(r.get("edition") instanceof String)
+        || !r.getString("edition").matches("[0-9]+(\\.[0-9]+)*")))
+      throw new Exception("Invalid catalog edition");
     JSONArray a = r.getJSONArray("cards");
     if (a.length() < 1 || a.length() > 5000) throw new Exception("Invalid cards");
     for (int i = 0; i < a.length(); i++) {

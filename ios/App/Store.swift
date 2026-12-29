@@ -154,6 +154,14 @@ import WidgetKit
             var bytes = Data()
             for try await byte in stream { guard bytes.count < 1_048_576 else { throw StorageError.invalid }; bytes.append(byte) }
             let value = try Catalog.validated(bytes)
+            let installed = Catalog.load()
+            let current = catalog.isNewer(than: installed) ? catalog : installed
+            guard value.isNewer(than: current) else {
+                catalog = current
+                WidgetCenter.shared.reloadAllTimelines()
+                message = "已保留当前日历与日签"
+                return
+            }
             guard let path = Catalog.cacheURL else { throw StorageError.noGroup }
             try bytes.write(to: path, options: .atomic); catalog = value
             WidgetCenter.shared.reloadAllTimelines(); message = "日历与日签已更新"

@@ -19,6 +19,28 @@ test('every illustrated page has ordered Chinese glyphs and a clear date area',(
     }
   }
 });
+test('Chinese follows the reading order and leaves room for a seal',()=>{
+  for(const {ink:{glyphs,stamp:[sx,sy]},zh,id} of c.cards){
+    const chars=Array.from(zh.replaceAll('\n',''));
+    const lines=new Set();
+    for(const [i,[x,y,em,face]] of glyphs.entries()){
+      assert.equal(face,0,id);
+      assert.ok(em>=60 && em===glyphs[0][2],id);
+      assert.ok(Math.abs(x-sx)>=em/2+28 || Math.abs(y-sy)>=em/2+54,id);
+      lines.add(y);
+      if(!i)continue;
+      const [px,py]=glyphs[i-1];
+      if(y===py)assert.ok(x-px>=.6*em,id);
+      else {
+        assert.ok(y-py>=1.2*em,id);
+        assert.doesNotMatch(chars[i],/^[，。？！、；：]/u,id);
+      }
+    }
+    assert.ok(lines.size===2||lines.size===3,id);
+    assert.ok(sx>=28 && sx<=972 && sy>=54 && sy<=1486,id);
+    assert.ok(sx+28<=640 || sy-54>=430,id);
+  }
+});
 test('daily seals and exam copy follow their reading context',()=>{
   assert.equal(c.cards.find(x=>x.id==='exam-next').tag,'exam-eve');
   for(const day of ['2026-06-07','2026-06-08']){

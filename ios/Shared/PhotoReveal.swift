@@ -25,17 +25,20 @@ struct PhotoRevealEffects {
     let saturation: Double
     let contrast: Double
     let veilOpacity: Double
+    let subjectOpacity: Double
     let edgeOpacity: Double
 
     init(progress: Double, width: Double) {
         let boundedProgress = progress.isFinite ? min(1, max(0, progress)) : 1
         let normalizedWidth = width.isNaN ? 0 : min(480, max(0, width))
-        amount = pow(1 - boundedProgress, 0.85)
-        subjectBlur = normalizedWidth * 0.0046 * amount
-        edgeBlur = normalizedWidth * 0.016 * amount
-        saturation = 1 - 0.34 * amount
-        contrast = 1 - 0.13 * amount
-        veilOpacity = 0.085 * amount
+        amount = 1 - boundedProgress
+        // Keep the softened copies fixed; reveal the crisp original by fading them.
+        subjectBlur = normalizedWidth * 0.007
+        edgeBlur = normalizedWidth * 0.016
+        saturation = 0.62
+        contrast = 0.83
+        veilOpacity = 0.10
+        subjectOpacity = 0.90 * amount
         edgeOpacity = 0.56 * amount
     }
 }
@@ -164,15 +167,15 @@ private struct PhotoRevealSurface: View, Animatable {
         let remaining = min(1, max(0, 1 - progress))
         let effects = PhotoRevealEffects(progress: progress, width: Double(width))
         ZStack {
-            if effects.amount == 0 {
-                // D0/past use the unfiltered original, with no blur or duplicate layer.
-                photo
-            } else {
+            // The original remains crisp underneath throughout the entire year.
+            photo
+            if effects.amount > 0 {
                 photo
                     .blur(radius: effects.subjectBlur, opaque: true)
                     .saturation(effects.saturation)
                     .contrast(effects.contrast)
                     .overlay(Color.white.opacity(effects.veilOpacity))
+                    .opacity(effects.subjectOpacity)
                 photo
                     .blur(radius: effects.edgeBlur, opaque: true)
                     .saturation(effects.saturation)

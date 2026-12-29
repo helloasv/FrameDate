@@ -16,12 +16,12 @@
   }
   function focusPhoto(days) {
     const box = $('picture');
-    const a = Math.pow(Math.max(0, Math.min(1, days / 365)), .85);
-    const tones = ` saturate(${1 - .34 * a}) contrast(${1 - .13 * a})`;
-    box.style.setProperty('--lens', a > 0 ? `blur(${box.clientWidth * .0046 * a}px)${tones}` : 'none');
-    box.style.setProperty('--rim', a > 0 ? `blur(${box.clientWidth * .016 * a}px)${tones}` : 'none');
-    box.style.setProperty('--paper-veil', String(.085 * a));
-    box.style.setProperty('--mist', String(.56 * a));
+    // The original never changes. Fade the fixed soft layer and the rim
+    // all the way to zero, including the last few days.
+    const fog = Math.max(0, Math.min(1, days / 365));
+    box.style.setProperty('--soft', String(.90 * fog));
+    box.style.setProperty('--paper-veil', String(.10 * fog));
+    box.style.setProperty('--mist', String(.56 * fog));
   }
   function show(days) {
     remaining = Math.max(0, Math.min(365, days));
@@ -69,7 +69,7 @@
   function use(link) {
     const previous = photo;
     photo = link;
-    $('sharp').src = $('frost').src = photo || source;
+    $('sharp').src = $('soft').src = $('frost').src = photo || source;
     if (previous) URL.revokeObjectURL(previous);
     $('sharp').alt = photo ? '所选本机照片，仅在当前页面显示' : '示例画作，莫奈《印象·日出》';
     $('title').textContent = photo ? '我的照片' : '去海边看日出';
@@ -107,7 +107,6 @@
   });
   function motionPreference() { $('motion-note').hidden = !reducedMotion.matches; if (reducedMotion.matches) stop(); }
   reducedMotion.addEventListener('change', motionPreference);
-  new ResizeObserver(() => focusPhoto(remaining)).observe($('picture'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true); });
   window.addEventListener('pagehide', () => { selection++; stop(); if (photo) use(null); });
   motionPreference();

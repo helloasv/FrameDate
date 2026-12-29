@@ -80,7 +80,7 @@
 .foliodate span{font:4cqw 'Times New Roman',serif;letter-spacing:.08em}
 .foliodate strong{font:normal 25cqw/.91 'Times New Roman',serif;letter-spacing:-.07em;margin-right:.05em}
 .foliodate small{font:3cqw/1.45 var(--bookfont);margin-top:2cqw}
-.verse{max-width:51cqw}.verse p{font:5.9cqw/1.45 DayInk,var(--bookfont);font-synthesis:none;letter-spacing:.01em}
+.verse{max-width:51cqw}.verse p{font:5.9cqw/1.45 DayNote,var(--bookfont);font-synthesis:none;letter-spacing:.01em}
 .verse small{display:block;font-size:2.95cqw;color:#615b53}
 .story-artwork{position:relative;margin:7cqw 0 5cqw -1cqw}
 .story-artwork .story-art{width:93%}

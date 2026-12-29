@@ -81,6 +81,42 @@ struct Catalog: Codable {
     let picks: [String: String]
     var zones: [String: String]? = nil
     var sources: [String: String]? = nil
+    var edition: String? = nil
+
+    private static func editionParts(_ edition: String) -> [String]? {
+        let parts = edition.split(separator: ".", omittingEmptySubsequences: false)
+        guard !edition.isEmpty, parts.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy({ (48...57).contains($0) }) }) else { return nil }
+        return parts.map { part in
+            let digits = part.drop(while: { $0 == "0" })
+            return digits.isEmpty ? "0" : String(digits)
+        }
+    }
+
+    /// Natural numeric comparison, without integer overflow; omitted trailing parts are zero.
+    static func compareEditions(_ lhs: String, _ rhs: String) -> ComparisonResult? {
+        guard let left = editionParts(lhs), let right = editionParts(rhs) else { return nil }
+        for index in 0..<max(left.count, right.count) {
+            let a = index < left.count ? left[index] : "0"
+            let b = index < right.count ? right[index] : "0"
+            if a.count != b.count { return a.count < b.count ? .orderedAscending : .orderedDescending }
+            if a != b { return a < b ? .orderedAscending : .orderedDescending }
+        }
+        return .orderedSame
+    }
+
+    func isNewer(than other: Catalog) -> Bool {
+        guard let edition else { return false }
+        guard let previous = other.edition else { return Self.editionParts(edition) != nil }
+        return Self.compareEditions(edition, previous) == .orderedDescending
+    }
+
+    static func preferred(bundledData: Data?, cachedData: Data?) -> Catalog? {
+        let bundled = bundledData.flatMap { try? validated($0) }
+        let cached = cachedData.flatMap { try? validated($0) }
+        guard let bundled else { return cached }
+        guard let cached, cached.isNewer(than: bundled) else { return bundled }
+        return cached
+    }
 
     func sourceURL(for card: DailyCard) -> URL? {
         guard let key = card.source, let raw = sources?[key],
@@ -93,6 +129,7 @@ struct Catalog: Codable {
     static func validated(_ data: Data) throws -> Catalog {
         guard data.count <= 1_048_576 else { throw StorageError.invalid }
         let value = try JSONDecoder().decode(Catalog.self, from: data)
+        if let edition = value.edition, editionParts(edition) == nil { throw StorageError.invalid }
         guard value.version == 1, !value.cards.isEmpty,
               Set(value.cards.map(\.id)).count == value.cards.count,
               value.cards.contains(where: { $0.tag == "everyday" }),
@@ -113,8 +150,9 @@ struct Catalog: Codable {
     }
     static var cacheURL: URL? { try? LocalFiles.url().deletingLastPathComponent().appendingPathComponent("catalog.json") }
     static func load() -> Catalog {
-        if let url = cacheURL, let bytes = try? Data(contentsOf: url), let value = try? validated(bytes) { return value }
-        if let url = Bundle.main.url(forResource: "catalog", withExtension: "json"), let bytes = try? Data(contentsOf: url), let value = try? validated(bytes) { return value }
+        let cached = cacheURL.flatMap { try? Data(contentsOf: $0) }
+        let bundled = Bundle.main.url(forResource: "catalog", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        if let value = preferred(bundledData: bundled, cachedData: cached) { return value }
         return Catalog(version: 1, days: [:], cards: [DailyCard(id: "fallback", tag: "everyday", art: 0, zh: "行到水穷处，\n坐看云起时。", en: "Where the water ends,\nI sit and watch clouds rise.", by: "王维 ·《终南别业》/ 日帧译", layout: "vertical", seal: "看云")], picks: [:])
     }
     func fact(day: CivilDay, region: String) -> CalendarFact? { days[region]?[day.text] }

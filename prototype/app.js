@@ -287,7 +287,7 @@ function show(p,finish=p===1?1:0,time=0){
   const cap=q('.caption');
   if(cap.textContent!==text)cap.textContent=text;
 }
-// 12.9 s of elapsed days, then a 900 ms arrival. No frame can show the original early.
+// 12.9 s of elapsed days, then a 900 ms hold before enabling the full-size view.
 const RUN=12900, FADE=900;
 function timeline(ms) {
   const t=clamp((ms-550)/RUN);

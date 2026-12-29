@@ -3,6 +3,62 @@ import UIKit
 @testable import FrameDate
 
 final class DateTests: XCTestCase {
+    func testCatalogEditionsUseNaturalNumericOrder() {
+        for (older, newer) in [("2026.12.29.4", "2026.12.29.5"), ("1.9", "1.10"), ("1", "1.0.1"),
+                               ("999999999999999999999999", "1000000000000000000000000")] {
+            XCTAssertEqual(Catalog.compareEditions(older, newer), .orderedAscending)
+            XCTAssertEqual(Catalog.compareEditions(newer, older), .orderedDescending)
+        }
+        XCTAssertEqual(Catalog.compareEditions("01.002.0", "1.2"), .orderedSame)
+        XCTAssertEqual(Catalog.compareEditions("0", "0.0"), .orderedSame)
+        for invalid in ["", " ", "1.", ".1", "1..2", "-1", "+1", "1.a", "１.2"] {
+            XCTAssertNil(Catalog.compareEditions(invalid, "1"))
+            XCTAssertNil(Catalog.compareEditions("1", invalid))
+        }
+    }
+
+    func testCatalogSelectionValidatesBothSourcesAndPrefersBundledTies() throws {
+        func bytes(_ edition: String?, _ id: String) throws -> Data {
+            var catalog = Catalog(version: 1, days: [:], cards: [DailyCard(id: id, tag: "everyday", art: 0,
+                zh: "文字", en: "Text", by: "日帧", layout: "sky", seal: "看云")], picks: [:])
+            catalog.edition = edition
+            return try JSONEncoder().encode(catalog)
+        }
+        let bundled = try bytes("2026.12.29.5", "bundle")
+        for edition in [nil, "2026.12.29.4", "2026.12.29.5", "2026.12.29.05.0"] as [String?] {
+            let cached = try bytes(edition, "cache")
+            XCTAssertEqual(Catalog.preferred(bundledData: bundled, cachedData: cached)?.cards.first?.id, "bundle")
+        }
+        let newer = try bytes("2026.12.29.10", "newer")
+        XCTAssertEqual(Catalog.preferred(bundledData: bundled, cachedData: newer)?.cards.first?.id, "newer")
+        let legacy = try bytes(nil, "legacy")
+        XCTAssertEqual(Catalog.preferred(bundledData: legacy, cachedData: bundled)?.cards.first?.id, "bundle")
+        XCTAssertEqual(Catalog.preferred(bundledData: legacy, cachedData: try bytes(nil, "cache"))?.cards.first?.id, "legacy")
+        for corrupt in [Data(), Data("bad JSON".utf8), try bytes("1..2", "invalid"), Data(#"{"version":2}"#.utf8)] {
+            XCTAssertEqual(Catalog.preferred(bundledData: bundled, cachedData: corrupt)?.cards.first?.id, "bundle")
+            XCTAssertEqual(Catalog.preferred(bundledData: corrupt, cachedData: newer)?.cards.first?.id, "newer")
+            XCTAssertNil(Catalog.preferred(bundledData: corrupt, cachedData: corrupt))
+        }
+        XCTAssertEqual(Catalog.preferred(bundledData: nil, cachedData: newer)?.cards.first?.id, "newer")
+        XCTAssertEqual(Catalog.preferred(bundledData: bundled, cachedData: nil)?.cards.first?.id, "bundle")
+        XCTAssertNil(Catalog.preferred(bundledData: nil, cachedData: nil))
+    }
+
+    func testRefreshAcceptsOnlyStrictlyNewerCatalogEditions() {
+        var current = Catalog(version: 1, days: [:], cards: [], picks: [:])
+        current.edition = "2026.12.29.5"
+        for edition in [nil, "2026.12.29.4", "2026.12.29.5", "2026.12.29.5.0"] as [String?] {
+            var candidate = current; candidate.edition = edition
+            XCTAssertFalse(candidate.isNewer(than: current))
+        }
+        var candidate = current; candidate.edition = "2026.12.29.10"
+        XCTAssertTrue(candidate.isNewer(than: current))
+        current.edition = nil
+        XCTAssertTrue(candidate.isNewer(than: current))
+        candidate.edition = nil
+        XCTAssertFalse(candidate.isNewer(than: current))
+    }
+
     func testOptionalHandComposedInkAndFallback() throws {
         func decode(_ ink: Any?) throws -> DailyCard {
             var value: [String: Any] = ["id": "ink", "tag": "everyday", "art": 4,

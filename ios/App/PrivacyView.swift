@@ -73,7 +73,7 @@ private struct CreditsView: View {
                 external(copy("项目素材记录", "Project media records"), "https://github.com/helloasv/FrameDate/blob/main/prototype/media/NOTICE.md")
             }
             Section(copy("手写字体", "Handwritten fonts")) {
-                Text("DayInk ← Zhi Mang Xing · © 2018 The Zhi Mang Xing Project Authors\nDayNote ← Long Cang · © 2018 The Long Cang Project Authors\nDayLatin ← Caveat · © 2014 The Caveat Project Authors")
+                Text("DayInk ← Zhi Mang Xing · © 2018 The Zhi Mang Xing Project Authors\nDayNote ← 霞鹜文楷 / LXGW WenKai Regular v1.530 · © 2021–2026 LXGW; © 2020 The Klee Project Authors\nDayLatin ← Caveat · © 2014 The Caveat Project Authors")
                 Text(copy("以上为改名子集，按 SIL Open Font License 1.1 分发。完整声明随应用内置，可离线阅读。", "These are renamed subsets distributed under the SIL Open Font License 1.1. Full notices are bundled and readable offline."))
                 NavigationLink(copy("完整字体许可与版权声明", "Full font licenses & copyright notices")) {
                     ScrollView {
@@ -81,7 +81,7 @@ private struct CreditsView: View {
                     }.navigationTitle(copy("字体许可", "Font licenses"))
                 }
                 external("Zhi Mang Xing", "https://github.com/googlefonts/zhimangxing")
-                external("Long Cang", "https://github.com/googlefonts/longcang")
+                external("霞鹜文楷 / LXGW WenKai", "https://github.com/lxgw/LxgwWenKai/tree/v1.530")
                 external("Caveat", "https://github.com/googlefonts/caveat")
             }
             Section(copy("公共日历、诗文与天气", "Calendar, literature & weather")) {

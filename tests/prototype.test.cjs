@@ -117,7 +117,10 @@ test('standalone FrameDate prototype', { timeout: 90000 }, async t => {
       assert.notEqual(frames[i].pixels, frames[i - 1].pixels, 'seek repaints elapsed checkpoint ' + i);
     }
     assert.ok(frames[3].variance > frames[0].variance, 'finished painting has more contrast than initial blur');
-    assert.ok(frames[3].edges > frames[2].edges * 1.1, 'Today resolves sharper brushwork than one day left');
+    const gain = frames[3].edges - frames[0].edges;
+    const halfway = (frames[1].edges - frames[0].edges) / gain;
+    assert.ok(halfway > .25 && halfway < .75, 'visible progress at halfway: ' + halfway);
+    assert.ok(Math.abs(frames[3].edges - frames[2].edges) < gain * .03, 'no sudden jump on the last day');
     assert.ok(frames[3].edges > frames[0].edges * 1.1, 'Today resolves sharper brushwork than initial blur');
 
     await page.locator('[data-size="standard"]').click();

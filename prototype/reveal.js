@@ -32,19 +32,19 @@ globalThis.Develop=(()=>{
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k);
     const pixels=ctx.getImageData(0,0,W,H).data;
-    const soft=blur(pixels,W,H,photo?3:5);
+    const soft=blur(pixels,W,H,7);
     const cloud=buffer(W,H),rgba=soft.data;
     for(let y=0;y<H;y++){
       for(let x=0;x<W;x++){
         const i=(y*W+x)*4;
         const radius=Math.hypot(x/W-.5,y/H-.45);
         const edge=smooth(.19,.69,radius);
-        const weight=photo ? .09+.49*edge:.35+.56*edge;
-        const mist=photo ? .018+.16*edge:.065+.21*edge;
+        const weight=.90+.09*edge;
+        const mist=.10+.09*edge;
         const lum=.26*pixels[i]+.61*pixels[i+1]+.13*pixels[i+2];
         for(let c=0;c<3;c++){
           const v=pixels[i+c]+(rgba[i+c]-pixels[i+c])*weight;
-          const muted=v+(lum-v)*(photo ? .08:.26);
+          const muted=128+((v+(lum-v)*.38)-128)*.83;
           rgba[i+c]=muted+((249-3*c)-muted)*mist;
         }
         rgba[i+3]=pixels[i+3];
@@ -57,7 +57,7 @@ globalThis.Develop=(()=>{
     if(!asset)return;
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
     const ctx=canvas.getContext('2d');
-    const veil=(.23+.77*Math.pow(1-clamp(p),1.16))*(1-clamp(finish));
+    const veil=(1-clamp(p))*(1-clamp(finish));
     ctx.globalAlpha=1;
     ctx.clearRect(0,0,W,H);
     ctx.drawImage(asset.src,0,0);

@@ -11,7 +11,7 @@ section{background:linear-gradient(130deg,#f0f3f6,#e6ebf0);border-radius:30px;pa
 figure{aspect-ratio:1.64;position:relative;overflow:hidden;border-radius:22px;isolation:isolate;background:#d7dfeb;box-shadow:0 0 0 1px #fff;--mist:.51;container-type:inline-size}
 img,.veil,.veil:after{position:absolute;display:block;width:100%;height:100%;object-fit:cover;inset:0}
 .veil{opacity:var(--mist);mask-image:linear-gradient(black,transparent 38%,transparent 62%,black),linear-gradient(to right,black,transparent 38%,transparent 62%,black);-webkit-mask-image:linear-gradient(black,transparent 38%,transparent 62%,black),linear-gradient(to right,black,transparent 38%,transparent 62%,black)}
-.veil img{filter:var(--rim,none)}.veil:after{content:"";background:#fff;opacity:var(--paper,0)}#sharp{filter:var(--lens,none)}figure:after{content:"";position:absolute;inset:0;background:white;opacity:var(--paper,0);pointer-events:none}.original .veil,.original:after,.veil:after{opacity:0!important}.original #sharp{filter:none}
+.veil img{filter:blur(1.6cqw) saturate(.62) contrast(.83)}#soft{filter:blur(.7cqw) saturate(.62) contrast(.83);opacity:var(--soft,0)}figure:after{content:"";position:absolute;inset:0;background:white;opacity:var(--paper,0);pointer-events:none}.original .veil,.original:after,.original #soft{opacity:0}
 .info{margin:22px 3px 14px}output{font-size:18px;font-weight:450;font-variant-numeric:tabular-nums;white-space:nowrap}
 output strong{font-size:46px;font-weight:300;line-height:1;margin-right:6px}
 .ticks{display:flex;justify-content:space-between;align-items:center;height:24px;margin:2px 9px}.ticks i{width:1px;height:6px;background:#9099a1}.ticks i:nth-child(5n+1){height:15px}.ticks i.now{height:23px;width:2px;background:#bd4e27}
@@ -27,7 +27,7 @@ footer{padding-top:22px;margin-top:24px;border-top:1px solid #c8cfd8;font-size:1
 </style>
 <header><div><b class="mark">日帧</b>FrameDate</div><span>柔焦显影 · 浏览器模拟</span></header>
 <section>
-<figure id="picture"><img id="sharp" alt="示例画作，莫奈《印象·日出》"><div class="veil"><img id="frost" alt=""></div></figure>
+<figure id="picture"><img id="sharp" alt="示例画作，莫奈《印象·日出》"><img id="soft" alt=""><div class="veil"><img id="frost" alt=""></div></figure>
 <div class="info"><div><h1 id="title">去海边看日出</h1><small id="hint">薄雾里，已经能认出你。</small></div><output id="value" for="range"></output></div>
 <div class="ticks" aria-hidden="true"></div>
 <input type="range" id="range" min="0" max="365" step="1" value="0" aria-label="已走过的天数">
@@ -39,19 +39,16 @@ footer{padding-top:22px;margin-top:24px;border-top:1px solid #c8cfd8;font-size:1
 <footer>此页在浏览器本地运行，按 iOS 版的显影规则模拟。实际效果以应用为准。选中的照片仅用于本页显示，刷新或关闭即释放。<br>示例为莫奈《印象·日出》，1872 年，图源 Wikimedia Commons。<br><button id="reset" hidden>清除所选照片并恢复示例</button></footer>
 <script>
 const $=id=>document.getElementById(id), source="../prototype/media/sunrise.jpg";
-let photo=null,raf=0,seconds=7000;
+let photo=null,raf=0,seconds=4950;
 const strip=document.querySelector('.ticks'),stops=[...document.querySelectorAll('[data-day]')];
 for(let i=0;i<=60;i++)strip.appendChild(document.createElement('i'));
 function original(on){$('picture').classList.toggle('original',on);$('compare').setAttribute('aria-pressed',on);$('compare').textContent=on?'返回显影':'查看原图'}
 function focusPhoto(d){
- const box=$('picture'), w=box.clientWidth, a=Math.pow(Math.max(0,Math.min(1,d/365)),.85);
- const tones=' saturate('+(1-.34*a)+') contrast('+(1-.13*a)+')';
- box.style.setProperty('--lens',a>0?'blur('+(w*.0046*a)+'px)'+tones:'none');
- box.style.setProperty('--rim',a>0?'blur('+(w*.016*a)+'px)'+tones:'none');
- box.style.setProperty('--paper',.085*a);
- box.style.setProperty('--mist',.56*a);
+ const box=$('picture'),fog=Math.max(0,Math.min(1,d/365));
+ box.style.setProperty('--soft',.90*fog);
+ box.style.setProperty('--paper',.10*fog);
+ box.style.setProperty('--mist',.56*fog);
 }
-new ResizeObserver(()=>focusPhoto(365-$('range').value)).observe($('picture'));
 function show(d){
  const n=Math.ceil(d);focusPhoto(d);$('range').value=365-n;
  $('range').setAttribute('aria-valuetext',n?'还有 '+n+' 天':'当天');
@@ -68,7 +65,7 @@ $('play').onclick=()=>{if(raf){stop();return}original(false);const start=perform
  raf=requestAnimationFrame(animate)};
 $('compare').onclick=()=>{stop();original(!$('picture').classList.contains('original'))};
 function use(link){
- if(photo)URL.revokeObjectURL(photo);photo=link;$('sharp').src=$('frost').src=photo||source;
+ if(photo)URL.revokeObjectURL(photo);photo=link;$('sharp').src=$('soft').src=$('frost').src=photo||source;
  $('sharp').alt=photo?'所选本机照片':'示例画作，莫奈《印象·日出》';$('title').textContent=photo?'我的照片':'去海边看日出';$('reset').hidden=!photo;
  $('message').textContent='';$('file').value='';choose(365);
 }
