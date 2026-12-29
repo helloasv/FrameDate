@@ -6,6 +6,6 @@
 
 ## 更新
 
-- 将同一次 iPhone 17 模拟器工作流的 `home.png`、`daily.png`、`widget-preview.png` 原图放在 assets 下。仅展示虚构事件和项目授权素材。当前图来自[原生工作流](https://github.com/helloasv/FrameDate/actions/runs/52476407625)。`season.webp` 与 shared 下的副本保持一致。
+- 将同一次 iPhone 17 模拟器工作流的 `home.png`、`daily.png`、`widget-preview.png` 原图放在 assets 下。仅展示虚构事件和项目授权素材。当前图来自[原生工作流](https://github.com/helloasv/FrameDate/actions/runs/52492779184)。`season.webp` 与 shared 下的副本保持一致。
 - 仅部署 index.html、styles.css、assets 中上述四张图片和三个子目录中的 index.html。按文件核对 SHA-256，不发布 README、仓库、备份或部署配置。准备独立站点根目录和主机名，切换前后验证配置、HTTPS、缺失资源返回 404 以及原有站点正常。禁止目录索引和访问日志，错误日志仅限严重级别。页面不需要脚本、外部图片、第三方字体或 Cookie。
 - 首发前确认运营者、政策生效日期、适用市场和实际分发包。核对主机日志策略、邮箱收件与支持响应，再从外网复核所有面向用户的地址。没有商店公开链接时不展示下载按钮。

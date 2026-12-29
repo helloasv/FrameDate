@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>日帧 · 一年显影体验</title>
+<style>
+*{box-sizing:border-box}body,figure,h1,p{margin:0}body{font:16px/1.65 -apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:#e9edf1;color:#202630}
+body{max-width:770px;margin:auto;padding:40px 26px 34px}header,nav,.control,.info,.dates{display:flex;justify-content:space-between;gap:12px;align-items:center}
+header{border-bottom:1px solid #c8cfd8;padding:0 0 16px;margin-bottom:32px}.mark{display:inline-block;font-size:16px;font-weight:600;color:#a83c21;border:1px solid #b94828;border-radius:4px;padding:3px;margin-right:10px}
+small,header span,footer,p{color:#586472;font-size:14px}header span{font-size:13px}h1{font-weight:550;font-size:26px;line-height:1.25;letter-spacing:.05em}
+section{background:linear-gradient(130deg,#f0f3f6,#e6ebf0);border-radius:30px;padding:21px;border:1px solid #fff9;box-shadow:10px 15px 29px #2e3c4f26,-10px -11px 25px #fff}
+figure{aspect-ratio:1.64;position:relative;overflow:hidden;border-radius:22px;isolation:isolate;background:#d7dfeb;box-shadow:0 0 0 1px #fff;--mist:.51;container-type:inline-size}
+img,.veil,.veil:after{position:absolute;display:block;width:100%;height:100%;object-fit:cover;inset:0}
+.veil{opacity:var(--mist);mask-image:linear-gradient(black,transparent 38%,transparent 62%,black),linear-gradient(to right,black,transparent 38%,transparent 62%,black);-webkit-mask-image:linear-gradient(black,transparent 38%,transparent 62%,black),linear-gradient(to right,black,transparent 38%,transparent 62%,black)}
+.veil img{filter:var(--rim,none)}.veil:after{content:"";background:#fff;opacity:var(--paper,0)}#sharp{filter:var(--lens,none)}figure:after{content:"";position:absolute;inset:0;background:white;opacity:var(--paper,0);pointer-events:none}.original .veil,.original:after,.veil:after{opacity:0!important}.original #sharp{filter:none}
+.info{margin:22px 3px 14px}output{font-size:18px;font-weight:450;font-variant-numeric:tabular-nums;white-space:nowrap}
+output strong{font-size:46px;font-weight:300;line-height:1;margin-right:6px}
+.ticks{display:flex;justify-content:space-between;align-items:center;height:24px;margin:2px 9px}.ticks i{width:1px;height:6px;background:#9099a1}.ticks i:nth-child(5n+1){height:15px}.ticks i.now{height:23px;width:2px;background:#bd4e27}
+input[type=range]{position:relative;display:block;width:100%;margin:0;cursor:ew-resize;accent-color:#b44521;height:36px}
+button,label{font:inherit;min-height:44px;cursor:pointer;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;border:0;touch-action:manipulation}
+.dates{margin:0}.dates button{font-size:14px;color:#5c6572;min-width:44px;padding:0 3px}.dates button[aria-pressed=true]{color:#a83c21;font-weight:600}
+.control{margin:28px 0 22px;gap:16px}.control button,.choose{border-radius:50px;padding:9px 20px;box-shadow:4px 5px 11px #36475f26,-4px -4px 9px #fff;border:1px solid #fff9;flex:1;font-size:15px;white-space:nowrap}
+.control button:first-child{background:#202b34;color:#fff}.control button[aria-pressed=true]{box-shadow:inset 2px 3px 6px #27313f30,inset -2px -2px 6px #fff;color:#a43f21}
+button:focus-visible,.choose:focus-within,input:focus-visible{outline:3px solid #a93921;outline-offset:4px}.choose{position:relative;overflow:hidden}.choose input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.note{min-height:42px}
+footer{padding-top:22px;margin-top:24px;border-top:1px solid #c8cfd8;font-size:12px}footer button{font-size:13px;color:#944321;text-decoration:underline;text-underline-offset:4px}
+#message{color:#9f351c}button[hidden]{display:none}
+@media(max-width:570px){body{padding:18px 17px}header{margin-bottom:23px}header span{font-size:11px}section{padding:13px;border-radius:23px}figure{border-radius:15px}.control{gap:12px;flex-wrap:wrap}.control button,.choose{padding:8px;font-size:14px}.choose{flex-basis:100%}.info{margin-top:18px}h1{font-size:20px}output{font-size:14px}output strong{font-size:32px}.dates{gap:0}.dates button{font-size:12px}.info small{font-size:12px}}
+</style>
+<header><div><b class="mark">日帧</b>FrameDate</div><span>柔焦显影 · 浏览器模拟</span></header>
+<section>
+<figure id="picture"><img id="sharp" alt="示例画作，莫奈《印象·日出》"><div class="veil"><img id="frost" alt=""></div></figure>
+<div class="info"><div><h1 id="title">去海边看日出</h1><small id="hint">薄雾里，已经能认出你。</small></div><output id="value" for="range"></output></div>
+<div class="ticks" aria-hidden="true"></div>
+<input type="range" id="range" min="0" max="365" step="1" value="0" aria-label="已走过的天数">
+<div class="dates"><button data-day="365">剩 365 天</button><button data-day="180">剩 180 天</button><button data-day="30">剩 30 天</button><button data-day="0">当天</button></div>
+</section>
+<div class="control"><button id="play">▶　播放 7 秒</button><button id="compare" aria-pressed="false">查看原图</button><label class="choose">试用我的照片<input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="选择本机照片"></label></div>
+<p class="note">拖动日期，看毛发、眼睛和画面四周的细节逐渐清晰。点「查看原图」对照，到了当天就会完全恢复原图。</p>
+<p id="message" role="status"></p>
+<footer>此页在浏览器本地运行，按 iOS 版的显影规则模拟。实际效果以应用为准。选中的照片仅用于本页显示，刷新或关闭即释放。<br>示例为莫奈《印象·日出》，1872 年，图源 Wikimedia Commons。<br><button id="reset" hidden>清除所选照片并恢复示例</button></footer>
+<script>
+const $=id=>document.getElementById(id), source="../prototype/media/sunrise.jpg";
+let photo=null,raf=0,seconds=7000;
+const strip=document.querySelector('.ticks'),stops=[...document.querySelectorAll('[data-day]')];
+for(let i=0;i<=60;i++)strip.appendChild(document.createElement('i'));
+function original(on){$('picture').classList.toggle('original',on);$('compare').setAttribute('aria-pressed',on);$('compare').textContent=on?'返回显影':'查看原图'}
+function focusPhoto(d){
+ const box=$('picture'), w=box.clientWidth, a=Math.pow(Math.max(0,Math.min(1,d/365)),.85);
+ const tones=' saturate('+(1-.34*a)+') contrast('+(1-.13*a)+')';
+ box.style.setProperty('--lens',a>0?'blur('+(w*.0046*a)+'px)'+tones:'none');
+ box.style.setProperty('--rim',a>0?'blur('+(w*.016*a)+'px)'+tones:'none');
+ box.style.setProperty('--paper',.085*a);
+ box.style.setProperty('--mist',.56*a);
+}
+new ResizeObserver(()=>focusPhoto(365-$('range').value)).observe($('picture'));
+function show(d){
+ const n=Math.ceil(d);focusPhoto(d);$('range').value=365-n;
+ $('range').setAttribute('aria-valuetext',n?'还有 '+n+' 天':'当天');
+ $('value').innerHTML=n?'<strong>'+n+'</strong> 天后':'<strong>今天</strong>';
+ $('hint').textContent=n===0?'等到了，清清楚楚。':n>180?'薄雾里，已经能认出你。':'一点一点，靠近那一天。';
+ strip.querySelector('.now')?.classList.remove('now');strip.children[Math.round((1-d/365)*60)].classList.add('now');
+ stops.forEach(b=>b.setAttribute('aria-pressed',n===+b.dataset.day));
+}
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='▶　播放 7 秒'}
+function choose(d){stop();original(false);show(d)}
+$('range').oninput=e=>choose(365-e.target.value);stops.forEach(b=>b.onclick=()=>choose(+b.dataset.day));
+$('play').onclick=()=>{if(raf){stop();return}original(false);const start=performance.now();$('play').textContent='Ⅱ　暂停';
+ function animate(now){let p=Math.max(0,Math.min(1,(now-start-650)/seconds));show(365*(1-p));if(now-start>=seconds+2050){stop();return}raf=requestAnimationFrame(animate)}
+ raf=requestAnimationFrame(animate)};
+$('compare').onclick=()=>{stop();original(!$('picture').classList.contains('original'))};
+function use(link){
+ if(photo)URL.revokeObjectURL(photo);photo=link;$('sharp').src=$('frost').src=photo||source;
+ $('sharp').alt=photo?'所选本机照片':'示例画作，莫奈《印象·日出》';$('title').textContent=photo?'我的照片':'去海边看日出';$('reset').hidden=!photo;
+ $('message').textContent='';$('file').value='';choose(365);
+}
+$('reset').onclick=()=>use(null);
+$('file').onchange=async e=>{
+ const item=e.target.files[0];if(!item)return;
+ if(!/^image\/(png|jpeg|webp|avif)$/.test(item.type)||item.size>33554432){$('message').textContent='请选择小于 32 MB 的 JPEG、PNG、WebP 或 AVIF 照片。';return}
+ const link=URL.createObjectURL(item),probe=new Image();probe.src=link;
+ try{await probe.decode();use(link)}catch{URL.revokeObjectURL(link);$('message').textContent='这张照片无法在浏览器中打开，请换一张。'}
+};
+use(null);
+</script></html>

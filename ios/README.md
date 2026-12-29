@@ -1,6 +1,6 @@
 # 日帧 iOS 原生应用
 
-SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`808f9a6`）。Android 仍为 0.1.0 (1)。[本次 Xcode 26.6 检查](https://github.com/helloasv/FrameDate/actions/runs/52482241108/job/162359520221) 已通过模拟器 XCTest 和主应用、组件的未签名设备版 Release 编译。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
+SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`526dfbf`）。Android 仍为 0.1.0 (1)。[本次 Xcode 26.6 检查](https://github.com/helloasv/FrameDate/actions/runs/52492779185/job/162394944616) 已通过模拟器 XCTest 和主应用、组件的未签名设备版 Release 编译。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
 
 在 Mac 安装完整 Xcode 并完成首次启动，安装 XcodeGen（例如 `brew install xcodegen`）。在仓库根目录运行：
 
@@ -24,7 +24,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 ### 1.0.0 (2) 候选变化与交付边界
 
-`e2327eb` 加入共享照片揭晓：D365 中央可辨表情，轻磨砂仅限边缘，D0 与过去日期全清晰。应用进入和日期变化时有轻过渡，详情可主动预览 D365→D0。`808f9a6` 使用预览时钟，先展示起点 0.65 秒，7 秒渐进，停留在当天 1.4 秒后回到真实日期。遵守减少动态效果，WidgetKit 为当前日期的静态呈现。首页、详情与日签排版已调整，小组件移除纸面背景并复用共享水彩裁切；隐私和工作事件规则保留。
+`3680819` 起，D365 开始给全图加入柔焦并轻微降低饱和度和对比度，边缘额外柔化。即使人物居中、背景为纯色，主体细节也会随日期变化。D0 与过去日期直接显示原图。应用进入和日期变化时有轻过渡，详情可主动预览 D365→D0。`808f9a6` 使用预览时钟，先展示起点 0.65 秒，7 秒渐进，停留在当天 1.4 秒后回到真实日期。遵守减少动态效果，WidgetKit 为当前日期的静态呈现。首页、详情与日签排版已调整，小组件移除纸面背景并复用共享水彩裁切；隐私和工作事件规则保留。
 
 设置新增中英文隐私、支持、许可来源与离线字体声明，版本从 Info.plist 读取；天气每次请求前确认 IP 与城市坐标用途。应用和扩展均随包包含 `PrivacyInfo.xcprivacy`，不表示已完成商店隐私审核。CI 新增版本、隐私清单与正常设备 Release 检查，签名归档工具只做本机导出，见[签名归档手册](../docs/ios-archive.md)。这些源码与测试入口不能代替新版本的实际构建证据。
 
@@ -40,7 +40,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 项目配置从 `project.yml` 生成，签名信息不写入源码。AppIcon 位于 `App/Assets.xcassets/AppIcon.appiconset`。资源直接引用仓库的 `prototype/media/sunrise.jpg`、`poetry.webp`、`shared/season.webp` 与 `shared/catalog.json`，不要复制私人照片到资源目录。图片通过 ImageIO 按四宫格裁切，索引 0–3 对应 poetry，4–7 对应 season。
 
-应用与组件同时打包并通过 `UIAppFonts` 注册 `shared/fonts/DayInk.ttf`、`DayNote.ttf`、`DayLatin.ttf`，随包保留 `Notices.txt`。画内竖排及 0/2 号插画中文使用 DayInk，其他横排中文与旁白使用 DayNote，英文及拉丁字母原文使用 DayLatin；波斯文、日文等原文保持系统字体。不旋转正文或朱印。日期、署名和紧凑组件保留系统字体。资源测试检查字体文件与 PostScript 注册名；Windows 已以字体真实字宽和行高预检 320/393/440 宽的画内文字，SwiftUI 实际渲染和大字模式仍需模拟器/真机验收。
+应用与组件同时打包并通过 `UIAppFonts` 注册 `shared/fonts/DayInk.ttf`、`DayNote.ttf`、`DayLatin.ttf`，随包保留 `Notices.txt`。日签以手写字形排版，日签中文采用 DayInk 与 DayNote，详情旁白使用 DayNote，英文使用 DayLatin。原文栏按语种使用系统字形。不旋转正文或朱印。日期、署名和紧凑组件保留系统字体。资源测试检查字体文件与 PostScript 注册名。手写页按纸面等比缩放。辅助大字号会改用支持 Dynamic Type 的连续正文，需真机验收。
 
 数据为 schemaVersion 1 本地 JSON，序列化在主 actor，验证后原子写入共享容器；更新保留 `.backup`。重复 ID、损坏数据与未来版本会阻止自动写入，导出可取回原始文件。显式导入会保存带唯一后缀的导入前备份再替换。未实现旧 schema 迁移；未知 schema 一律拒绝。导出包含照片，需用户自行保管。系统备份与换机恢复尚待设备验收。
 
@@ -50,7 +50,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 地区默认 `auto`：先查资料中的可选 `zones` IANA→国家代码映射；只有「跟随设备」才允许回退到设备 Locale 地区。指定未知时区不会套用中国假日；`none` 完全关闭地区日历。地区菜单列出当前资料所有国家，GB 范围明确为英格兰与威尔士。旧记录中明确选择的 CN/US/GB 不被重置。导入允许 auto/none 和大写两字母地区代码。日期选择器与月份标题都使用所选时区和公历。前台每 30 秒检查日期、时区与地区变化，并响应系统显著时间/时区通知，不重建编辑草稿。
 
-中文模式默认保留中文诗句在画内；可选 `original` 与中文不同时，画旁增加原语言衬线文字区并支持阿拉伯语、波斯语、希伯来语等从右向左排列。`lang`、`aside`、`source` 均可缺省，旧目录继续可读；署名与旁白保留，英文模式仍可单独选择。中号小组件可在设置中主动切换为事件照片，始终遵守隐私隐藏与工作事件纯文字规则。原文排版、所有地区覆盖和跨时区刷新仍需 Mac/真机视觉验收。
+中文日签在右上放日期，手写正文沿画面空处展开，朱印随每幅画单独落款。文字按原句朗读，引用附一行署名。点正文或右上角信息按钮，可查看中英文、不同的原语言文本、来源链接、旁白与地区日历信息。阿拉伯语、波斯语、希伯来语等原文从右向左排列。`lang`、`aside`、`source` 和目录的 `sources` 均可缺省，旧目录继续可读。中号小组件可在设置中主动切换为事件照片，始终遵守隐私隐藏与工作事件纯文字规则。原文排版、所有地区覆盖和跨时区刷新仍需 Mac/真机视觉验收。
 
 小号与中号 WidgetKit 只读共享数据，预排未来八个本地午夜。应用修改后调用 reloadAllTimelines，实际更新时间仍由系统决定。点击组件打开对应事件。隐私模式同时隐藏标题与照片。数字固定在左侧；D-1 / D0 右侧固定事件，工作事件用文字，其他日期默认展示插画和两行题句，完整文字见应用内日签。当前没有可选自动翻面动画，不能承诺定点刷新。
 

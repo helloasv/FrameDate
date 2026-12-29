@@ -2,11 +2,13 @@
 
 [![Build](https://github.com/helloasv/FrameDate/actions/workflows/mobile.yml/badge.svg)](https://github.com/helloasv/FrameDate/actions/workflows/mobile.yml)
 
-记录值得等的日子。把照片放上桌面，越临近那天，边缘的雾越淡。日历的另一面，是一只系红领巾的小黑猫和今天的一句话。
+记录值得等的日子。把照片放上桌面，越临近那天，照片的纹理和色彩越清晰。日历的另一面，是一只系红领巾的小黑猫和今天的一句话。
 
 **iOS 1.0.0 (2) 开发候选 · Android 0.1.0 (1) 源码预览**　支持 iOS 17+ 和 Android 8+。无需注册，尚无商店版本。
 
-在 iPhone 上，打开有照片的日子，点「预览一年显影」，从一年前到当天的显影过程用 7 秒播放，首尾各停留片刻。照片中央始终清楚。桌面组件按当天进度显示，水彩纸边会融入底色。
+新春那页，小毛坐在亮灯的门口。「回家不用带好消息，你回来，就是好消息。」中文题字随画里的留白排布。点开日签详情可以读原文、看译文、查出处。
+
+在 iPhone 上，打开有照片的日子，点「预览一年显影」，从一年前到当天的显影过程用 7 秒播放，首尾各停留片刻。首日就能认出表情，直到当天恢复原图。桌面组件按当天进度显示，水彩纸边会融入底色。
 
 <p><img src="site/assets/home.png" width="30%" alt="iPhone 首页"><img src="site/assets/daily.png" width="30%" alt="春节日签"><img src="site/assets/widget-preview.png" width="30%" alt="组件样式"></p>
 
@@ -30,7 +32,7 @@ node tools/catalog.cjs --check
 npm run preview
 ```
 
-直接打开 `output/Daily.html` 试用全球日签，或打开 `FrameDate.html`、`Widgets.html` 和 `Xiaomao.html` 查看早期交互稿、组件与创作单。网页样例和手机资料相互独立。
+直接打开 `output/Daily.html` 试用全球日签，或打开 `FrameDate.html`、`Widgets.html` 和 `Xiaomao.html` 查看早期交互稿、组件与创作单。网页样例和手机资料相互独立。打开 [显影交互页](docs/reveal.html) 可以拖动日期或选择自己的照片，仅在浏览器本地渲染。
 
 - [iOS 构建与测试](ios/README.md) · SwiftUI、WidgetKit、XcodeGen
 - [Android 构建与测试](android/README.md) · 原生 Java Views、AppWidget、Gradle
