@@ -27,12 +27,13 @@ jobs:
         run: |
           test -c /dev/kvm
           sudo chown "$USER" /dev/kvm
-          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           IMG="system-images;android-35;google_apis;x86_64"
           sdkmanager "emulator" "$IMG" >/dev/null
           echo no | avdmanager create avd -n framedate -k "$IMG" -d pixel_6
           mkdir -p screenshots
-          emulator -avd framedate -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none >"$RUNNER_TEMP/device.log" 2>&1 &
+          emulator -avd framedate -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -camera-back none -camera-front none >"$RUNNER_TEMP/device.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           timeout 120 adb wait-for-device || { tail -60 "$RUNNER_TEMP/device.log"; exit 1; }
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
