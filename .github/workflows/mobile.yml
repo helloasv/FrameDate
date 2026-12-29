@@ -2,6 +2,15 @@ name: Mobile and catalog
 on:
   push:
     branches: [main]
+    paths:
+      - 'android/**'
+      - 'ios/**'
+      - 'shared/**'
+      - 'content/**'
+      - 'prototype/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'package*.json'
   pull_request:
   workflow_dispatch:
 permissions:
