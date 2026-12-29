@@ -239,10 +239,19 @@ struct EventDetail: View {
             #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
             .task {
                 guard ProcessInfo.processInfo.arguments.contains("-FrameDateDetail") else { return }
-                let signal = FileManager.default.temporaryDirectory.appendingPathComponent("start-reveal")
-                for _ in 0..<480 {
-                    if FileManager.default.fileExists(atPath: signal.path) { previewID += 1; return }
-                    do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+                // Wait for the recorder and explicitly acknowledge playback on busy simulators.
+                let directory = FileManager.default.temporaryDirectory
+                let signal = directory.appendingPathComponent("start-reveal")
+                try? Data([1]).write(to: directory.appendingPathComponent("detail-ready"))
+                for _ in 0..<1800 {
+                    if FileManager.default.fileExists(atPath: signal.path) {
+                        previewID += 1
+                        try? Data([1]).write(to: directory.appendingPathComponent("reveal-playing"))
+                        do { try await Task.sleep(for: .seconds(11)) } catch { return }
+                        try? Data([1]).write(to: directory.appendingPathComponent("reveal-finished"))
+                        return
+                    }
+                    do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
                 }
             }
             #endif

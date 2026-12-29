@@ -36,6 +36,8 @@ jobs:
           python3 ../.github/scripts/iphone-select.py
           ruby ../.github/scripts/iphone-project.rb
           bash ../.github/scripts/iphone-xcodegen.sh --spec capture.generated.json
+      - name: Start the simulator while compiling
+        run: xcrun simctl boot "$DEVICE" || xcrun simctl bootstatus "$DEVICE" -b
       - name: Build app and WidgetKit extension
         run: |
           xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphonesimulator -configuration Debug \
@@ -72,7 +74,7 @@ jobs:
                 echo "Waiting for $name to render ($bytes bytes)"
                 continue
               fi
-              if [ "$name" != home ] && cmp -s "$frame" results/native/home.png; then
+              if [ "$name" != home ] && [ -f results/native/home.png ] && cmp -s "$frame" results/native/home.png; then
                 echo "Waiting for requested route $name"
                 continue
               fi
@@ -82,24 +84,59 @@ jobs:
             echo "No fully rendered frame for $name" >&2
             return 1
           }
-          capture home
-          capture daily -FrameDateDaily
-          capture widget-preview -FrameDateWidgets
           capture detail -FrameDateDetail
           if [ "$FD_KIND" = standard ]; then
             container=$(xcrun simctl get_app_container "$DEVICE" io.github.helloasv.FrameDate data)
-            xcrun simctl io "$DEVICE" recordVideo --codec=h264 "$RUNNER_TEMP/reveal.mp4" &
+            wait_for_file() {
+              for i in {1..120}; do
+                if [ -s "$1" ]; then return 0; fi
+                sleep 1
+              done
+              echo "Missing handshake: $(basename "$1")" >&2
+              return 1
+            }
+            wait_for_file "$container/tmp/detail-ready"
+            movie="$RUNNER_TEMP/reveal.mp4"
+            xcrun simctl io "$DEVICE" recordVideo --codec=h264 "$movie" >"$RUNNER_TEMP/recording.log" 2>&1 &
             recorder=$!
-            sleep 4
+            trap 'kill -INT "$recorder" 2>/dev/null || true' EXIT
+            for attempt in {1..90}; do
+              if [ -s "$movie" ] || grep -qi 'recording started' "$RUNNER_TEMP/recording.log"; then break; fi
+              kill -0 "$recorder"
+              sleep 1
+            done
+            cat "$RUNNER_TEMP/recording.log"
+            [ -s "$movie" ] || grep -qi 'recording started' "$RUNNER_TEMP/recording.log"
+            sleep 2
             touch "$container/tmp/start-reveal"
-            sleep 12
-            kill -INT "$recorder" || true
+            wait_for_file "$container/tmp/reveal-playing"
+            wait_for_file "$container/tmp/reveal-finished"
+            kill -INT "$recorder"
             wait "$recorder" || true
-            if [ -s "$RUNNER_TEMP/reveal.mp4" ]; then
-              cp "$RUNNER_TEMP/reveal.mp4" results/native/reveal.mp4
-              (cd results/native && shasum -a 256 reveal.mp4 > VIDEO-SHA256)
-            fi
+            trap - EXIT
+            cat "$RUNNER_TEMP/recording.log"
+            # Count real video samples with AVFoundation. An idle one-frame
+            # screen recording is never valid animation evidence.
+            cat > "$RUNNER_TEMP/verify.swift" <<'SWIFT'
+            import Foundation
+            import AVFoundation
+            let asset = AVURLAsset(url: URL(fileURLWithPath: CommandLine.arguments[1]))
+            let reader = try AVAssetReader(asset: asset)
+            let stream = AVAssetReaderTrackOutput(track: asset.tracks(withMediaType: .video)[0], outputSettings: nil)
+            reader.add(stream)
+            guard reader.startReading() else { exit(1) }
+            var frames = 0
+            while stream.copyNextSampleBuffer() != nil { frames += 1 }
+            print("Movie samples", frames, "seconds", asset.duration.seconds)
+            if frames < 8 || asset.duration.seconds < 6 { exit(1) }
+          SWIFT
+            xcrun swift "$RUNNER_TEMP/verify.swift" "$movie"
+            cp "$movie" results/native/reveal.mp4
+            (cd results/native && shasum -a 256 reveal.mp4 > VIDEO-SHA256)
           fi
+          capture home
+          capture daily -FrameDateDaily
+          capture widget-preview -FrameDateWidgets
           sips -g pixelWidth -g pixelHeight results/native/*.png
           (cd results/native && shasum -a 256 *.png > SHA256SUMS)
       - uses: actions/upload-artifact@v4
