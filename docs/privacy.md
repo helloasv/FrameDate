@@ -1,8 +1,8 @@
 # 日帧 FrameDate 隐私与支持草稿
 
-适用于 iOS 1.0.0 (2) 源码候选（`526dfbf`）与 Android 0.1.0 (1)，源码核对日期为 2026-12-29。本页尚未作为正式商店隐私政策生效。公开发行前须由运营者填写法定或真实主体名称、生效日期及正式网页地址，并核验最终安装包。项目入口为 [helloasv/FrameDate](https://github.com/helloasv/FrameDate)。
+适用于 iOS 1.0.0 (2) 源码候选（`526dfbf`）与 Android 0.1.0 (1)，源码核对日期为 2026-12-29。本页尚未作为正式商店隐私政策生效。公开发行前须由运营者填写法定或真实主体名称和生效日期，复核网页地址，并核验最终安装包。项目入口为 [helloasv/FrameDate](https://github.com/helloasv/FrameDate)。
 
-日帧使用自有域名 `date.thelinkfx.com`，预定隐私页 `https://date.thelinkfx.com/privacy/` 与公开支持页 `https://date.thelinkfx.com/support/`。静态页面已在原有服务器内网逐文件校验。DNS、HTTPS 与公网移动访问仍待确认。隐私联系邮箱已确定，运营主体待定，不能将计划 URL 当成已生效政策。iOS 设置内已有中英文隐私与支持、许可来源和离线字体声明，版本从安装包读取。
+[隐私说明](https://date.thelinkfx.com/privacy/)和[支持页](https://date.thelinkfx.com/support/)已在自有站点公开，DNS、HTTPS、网页内容与移动宽度布局已核验。运营主体和正式生效日待确认。网页[显影体验](https://date.thelinkfx.com/try/)使用浏览器临时对象地址预览自选照片，不向服务器发送照片。iOS 设置内已有中英文隐私与支持、许可来源和离线字体声明，版本从安装包读取。
 
 ## 本机保存什么
 

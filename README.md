@@ -1,18 +1,29 @@
 # 日帧 · FrameDate
 
-[![Build](https://github.com/helloasv/FrameDate/actions/workflows/mobile.yml/badge.svg)](https://github.com/helloasv/FrameDate/actions/workflows/mobile.yml)
+[**体验照片显影 →**](https://date.thelinkfx.com/try/)　[官网](https://date.thelinkfx.com/)　[翻小毛日签](https://date.thelinkfx.com/#daily)　[四季短片](https://date.thelinkfx.com/assets/xiaomao.mp4)　[使用帮助](https://date.thelinkfx.com/support/)　[隐私说明](https://date.thelinkfx.com/privacy/)
 
-记录值得等的日子。把照片放上桌面，越临近那天，照片的纹理和色彩越清晰。日历的另一面，是一只系红领巾的小黑猫和今天的一句话。
+一张照片，越靠近约定的那天，纹理和色彩就越清晰。把倒数放上桌面，抬眼就知道还有多久。再翻到今天的日签，读一段话，看一只系红领巾的小黑猫。
 
-**iOS 1.0.0 (2) 开发候选 · Android 0.1.0 (1) 源码预览**　支持 iOS 17+ 和 Android 8+。无需注册，尚无商店版本。
+<p align="center">
+  <img src="site/assets/home.webp" width="31%" alt="iPhone 17 首页，距离去海边看日出还有 12 天">
+  <img src="docs/screens/android-daily.webp" width="30.3%" alt="Android 水彩日签，行到水穷处，坐看云起时">
+  <img src="docs/screens/ios-widgetkit.webp" width="31%" alt="iPhone 17 Pro Max 系统桌面，中号日帧组件并排显示倒数与新春日签">
+</p>
 
-新春那页，小毛坐在亮灯的门口。「回家不用带好消息，你回来，就是好消息。」中文题字随画里的留白排布。点开日签详情可以读原文、看译文、查出处。
+从左到右依次为 [iPhone 17 首页](site/assets/home.png)、[Android 日签](https://github.com/helloasv/FrameDate/actions/runs/52492779257) 和 [iPhone 17 Pro Max 系统桌面](https://github.com/helloasv/FrameDate/actions/runs/52492779184/attempts/2)。截图来自原生模拟器，使用示例日子。桌面中保留了自动化测试工具的图标。
 
-在 iPhone 上，打开有照片的日子，点「预览一年显影」，从一年前到当天的显影过程用 7 秒播放，首尾各停留片刻。首日就能认出表情，直到当天恢复原图。桌面组件按当天进度显示，水彩纸边会融入底色。
+## 先试试
 
-<p><img src="site/assets/home.png" width="30%" alt="iPhone 首页"><img src="site/assets/daily.png" width="30%" alt="春节日签"><img src="site/assets/widget-preview.png" width="30%" alt="组件样式"></p>
+- **照片显影**　在[网页体验](https://date.thelinkfx.com/try/)拖动日期，或用 7 秒看完一年。可以切换原图，也可以选自己的照片。照片只在当前浏览器里显示，无需登录，不会上传。
+- **一幅画，一句话**　[新春日签](site/assets/daily.png)里，小毛坐在亮灯的门口。「回家不用带好消息，你回来，就是好消息。」[网页翻读四季](https://date.thelinkfx.com/#daily)，看灯下的雪、伞边的雨和海面上的光。手机端提供静态日签，可以查看原文、译文和出处。
+- **桌面小组件**　[查看四种样式](site/assets/widget-preview.png)。倒数每天变化，隐私模式可隐藏照片与标题。组件按系统调度刷新。
 
-上图来自 iPhone 17 模拟器，使用虚构事件。右图为应用内组件样式预览。[官网源码](site/README.md) · [签名归档](docs/ios-archive.md) · [未来可选同步](docs/account-sync.md)
+| 版本 | 当前进度 | 运行方式 |
+| --- | --- | --- |
+| iOS 1.0.0 (2) · iOS 17+ | 模拟器与未签名构建已验证，尚未开放 TestFlight 或 App Store 下载 | [SwiftUI 与 WidgetKit](ios/README.md) |
+| Android 0.1.0 (1) · Android 8+ | 已生成调试 APK 与未签名 AAB，尚未在 Google Play 上架 | [Java Views 与 AppWidget](android/README.md) |
+
+[![Build](https://github.com/helloasv/FrameDate/actions/workflows/mobile.yml/badge.svg)](https://github.com/helloasv/FrameDate/actions/workflows/mobile.yml)　[上架准备](docs/release.md) · [官网源码](site/README.md) · [签名归档](docs/ios-archive.md) · [未来可选同步](docs/account-sync.md)
 
 ## 在手机上
 
@@ -32,7 +43,7 @@ node tools/catalog.cjs --check
 npm run preview
 ```
 
-直接打开 `output/Daily.html` 试用全球日签，或打开 `FrameDate.html`、`Widgets.html` 和 `Xiaomao.html` 查看早期交互稿、组件与创作单。网页样例和手机资料相互独立。打开 [显影交互页](docs/reveal.html) 可以拖动日期或选择自己的照片，仅在浏览器本地渲染。
+直接打开 `output/Daily.html` 试用全球日签，或打开 `FrameDate.html`、`Widgets.html` 和 `Xiaomao.html` 查看早期交互稿、组件与创作单。网页样例和手机资料相互独立。本地也可直接打开 [显影原型文件](docs/reveal.html)。要复现官网体验，请按[运行说明](site/README.md)启动本地静态服务。
 
 - [iOS 构建与测试](ios/README.md) · SwiftUI、WidgetKit、XcodeGen
 - [Android 构建与测试](android/README.md) · 原生 Java Views、AppWidget、Gradle

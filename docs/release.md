@@ -4,7 +4,17 @@
 
 ## 当前放行状态
 
-尚未开通 Apple Developer Program，运营主体待确定；未核实签名 Team、证书或描述文件，暂无有效签名 IPA、TestFlight 或上架版本。日帧使用自有服务器托管 `date.thelinkfx.com`，拟用隐私 `https://date.thelinkfx.com/privacy/` 与公开支持 `https://date.thelinkfx.com/support/`。网站文件已在服务器回环地址按 SHA-256 验证。DNS、TLS 和公网移动访问仍待验证。v1 无账号，不建设登录 UI 或同步后端。未来可选同步见[架构预留](account-sync.md)。
+[日帧官网](https://date.thelinkfx.com/)、[在线显影](https://date.thelinkfx.com/try/)、[隐私说明](https://date.thelinkfx.com/privacy/)和[使用支持](https://date.thelinkfx.com/support/)均已开放 HTTPS 访问。网站已检查 DNS、证书、HTTP 跳转及移动宽度下的浏览器布局。公网预览与商店发布分开记录。
+
+| 先后 | 负责人 | 需要完成的事项 |
+| --- | --- | --- |
+| 1 | 发行人 | 选个人或组织、首发国家和地区、公开运营者与联系渠道。Apple 个人以本人法定姓名展示销售商。组织预备实体资料、授权、工作邮箱和适用的 D‑U‑N‑S。Apple 会员尚未开通，Google Play 账号类型与验证状态待确认。 |
+| 2 | 开发 | iOS 核实 Team、两个 Bundle ID 与共用 App Group，生成签名归档。Android 设置需补齐[应用内隐私政策](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)和支持入口，说明厂商迁移边界。修复文件选择期间页面重建导致的导出、选图与编辑状态丢失风险，限制大图解码尺寸，再用上传密钥签署 AAB。 |
+| 3 | 开发与测试 | 真机走完下方矩阵。特别覆盖 iOS 正式权限下的组件数据共享、通知和显影，Android 旋转、开启“不保留活动”、大图选择与取消导出、压缩后的 release、系统组件。保留缺陷和复测记录。 |
+| 4 | 发行人与开发 | 按最终构建核对联网和素材授权，补运营者、生效日期及地区合规材料，实测邮箱，提交商店隐私、内容分级、说明与真实截图。 |
+| 5 | 发行人与测试者 | 通过测试渠道收集反馈，满足适用的 Play 生产权限条件后再申请。分别提交审核，通过后按选择的地区发布并验证下载链接。 |
+
+尚无签名发行包、TestFlight 或商店版本。v1 免登录，未来可选同步见[架构预留](account-sync.md)。
 
 本版变化包含无纸面背景小组件、共享水彩裁切、照片柔焦显影与主动预览、首页和详情细化、小毛日签随画题字、应用内隐私支持和天气逐次确认、随包隐私清单及离线归档校验工具。[Xcode 26.6 构建记录](https://github.com/helloasv/FrameDate/actions/runs/52492779185)已通过模拟器测试及主应用、组件的未签名设备版编译与隐私清单格式检查。[归档脚本测试](https://github.com/helloasv/FrameDate/actions/runs/52477757512)独立验证隔离目录包含工程需要的日期样例。按[iOS 说明](../ios/README.md)重跑原生验证，再按[本机签名归档手册](ios-archive.md)执行；无会员或签名材料即停在签名前，不上传。
 
@@ -29,7 +39,7 @@
 ## 账号与提交规则
 
 - Apple Developer Program 需合格个人或组织主体，个人身份与双重认证、组织授权和通常所需的 D-U-N-S 应在注册前准备。会员标价每年 99 美元，地区价格以注册页为准。[Apple 注册](https://developer.apple.com/programs/enroll/)
-- Google Play Console 注册者须年满 18 岁，标价一次 25 美元，完成适用的身份、组织及设备验证。先决定公开开发者名称、联系信息、定价和销售地区。[Google 注册](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en)
+- Google Play Console 注册者须年满 18 岁，标价一次 25 美元，完成适用的身份、组织及设备验证。先决定公开开发者名称、联系信息、定价和销售地区。[Google 注册](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) · [个人和组织所需资料](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)
 - 最低运行系统与上传 SDK 分开管理。Apple 自 2026-04-28 起要求 Xcode 26 与 iOS 26 SDK 或更新版本，并已预告 2027 年 4 月起使用 iOS 27 SDK 或更新版本。送审当天再次核查，iOS 17 最低运行目标不因此自动改变。[现行门槛](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/) 与 [后续门槛](https://developer.apple.com/app-store/submitting/)
 - Google Play 当前手机新应用和更新要求 target API 36 或更高，当前配置为 36。后续 API 门槛按实际送审日期复核。[目标 API 要求](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)
 - 2023-11-13 后创建的 Google 个人开发者账号，至少需要 12 名测试者连续加入封闭测试 14 天，再申请生产权限。达到天数不等于生产权限自动批准。[封测规则](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)
@@ -61,9 +71,9 @@ iOS 当前提醒只排最近 60 条未来 09 时事件，打开应用后续排�
 
 天气数据署名为 Open-Meteo.com，采用 CC BY 4.0。当前免费端点限非商业用途。收费、广告、商业主体用途或调用量变化前核查授权与方案，不因应用免费就推定合规。不擅自购买服务或把服务密钥嵌入客户端。[Open-Meteo 使用条件](https://open-meteo.com/en/terms)
 
-发布前由所有者确定运营主体、隐私联系人和有效日期，将支持与隐私内容部署成稳定、公开、无需登录的 HTTPS 网页，实测移动浏览器可访问，再把真实 URL 写入后台。自托管域名须先完成 DNS、TLS 及无登录移动访问验证。支持邮箱 [chizongwang@gmail.com](mailto:chizongwang@gmail.com) 需实测收发。补全分级、出口合规、内容授权、商店联系信息与审核说明。审核说明描述离线使用、照片选择、可选联网、备份差异、提醒和组件限制，无登录就不要编造演示账号。
+发布前由所有者确定运营主体、隐私联系人和有效日期，在现有地址发布正式版政策，并用真机 Safari 和 Chrome 复核两页无需登录即可访问，再将真实 URL 写入后台。支持邮箱 [chizongwang@gmail.com](mailto:chizongwang@gmail.com) 需实测收发。补全分级、出口合规、内容授权、商店联系信息与审核说明。审核说明描述离线使用、照片选择、可选联网、备份差异、提醒和组件限制，无登录就不要编造演示账号。
 
-中国大陆分发单独放行。由主体向平台及主管部门核实适用的 APP/ICP 备案、主体一致性、图文内容出版资质和其他分类要求，保留答复及材料。内置诗文、插画及其制作方式应如实说明，必要时核查合成内容标识和相关材料，不能因工具离线或免费推定豁免。Android 国内渠道另按各店现行要求核查，不以 Play 通过替代。材料未核定前不选择中国大陆地区。[Apple 中国大陆合规说明](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)
+中国大陆分发单独放行。由主体向平台及主管部门核实适用的 APP/ICP 备案、主体一致性、图文内容出版资质和其他分类要求，保留答复及材料。内置诗文、插画及其制作方式应如实说明，必要时核查合成内容标识和安全评估材料。项目使用预制生成插画，需按实际分发方式核实申报范围并保留判断依据。Android 国内渠道另按各店现行要求核查，不以 Play 通过替代。材料未核定前不选择中国大陆地区。[App 信息与 ICP](https://developer.apple.com/cn/help/app-store-connect/reference/app-information/app-information/) · [Apple 中国大陆合规说明](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)
 
 ## 按顺序放行
 
@@ -74,4 +84,4 @@ iOS 当前提醒只排最近 60 条未来 09 时事件，打开应用后续排�
 5. 所有门槛通过后由所有者批准提审。分别记录已上传、审核中、获批和已上线，真实商店链接出现后再更新下载入口。AAB 是上传物，普通 IPA 不是所有设备都能安装的公开下载。
 6. GitHub release 说明列真实变化、升级备份规则、已知限制、验证范围与实际附件。更新可用时采用平台分阶段放量。日期错误、数据丢失和严重提醒失败应暂停扩散并用更高构建号修复，暂停不会自动回退已安装数据。
 
-当前签名、双端商店构建、真机矩阵、运营主体、隐私支持网址、测试邀请、地区资格和商店链接均需发布者提供可核验记录。本手册不执行推送、网站部署、付费服务开通或商店提交。
+当前签名、双端商店构建、真机矩阵、运营主体、正式隐私政策、测试邀请、地区资格和商店链接均需发布者提供可核验记录。本手册不执行推送、网站部署、付费服务开通或商店提交。

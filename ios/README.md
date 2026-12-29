@@ -28,7 +28,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 设置新增中英文隐私、支持、许可来源与离线字体声明，版本从 Info.plist 读取；天气每次请求前确认 IP 与城市坐标用途。应用和扩展均随包包含 `PrivacyInfo.xcprivacy`，不表示已完成商店隐私审核。CI 新增版本、隐私清单与正常设备 Release 检查，签名归档工具只做本机导出，见[签名归档手册](../docs/ios-archive.md)。这些源码与测试入口不能代替新版本的实际构建证据。
 
-用户选择自有服务器域名 `date.thelinkfx.com`；拟用 `https://date.thelinkfx.com/privacy/` 与 `https://date.thelinkfx.com/support/`，DNS、TLS 和公网移动访问尚未验证。公开支持入口为站点，运营主体仍待确定。v1 无账号、登录或同步后端；未来边界见[可选账号与同步预留](../docs/account-sync.md)。
+[日帧官网](https://date.thelinkfx.com/)、[隐私](https://date.thelinkfx.com/privacy/)和[支持](https://date.thelinkfx.com/support/)已通过 HTTPS 公开，移动宽度浏览器检查通过，真机访问仍需复测。隐私页为开发预览，正式运营主体和生效日期待确定。v1 无账号、登录或同步后端；未来边界见[可选账号与同步预留](../docs/account-sync.md)。
 
 ### 开发者配置
 

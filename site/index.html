@@ -3,17 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="日帧 FrameDate，把值得记住的日子放在身边。为 iPhone 制作的离线纪念日、倒数与水彩日签，1.0.0 正在开发。">
+  <meta name="description" content="日帧 FrameDate，把值得记住的日子放在身边。为 iPhone 和 Android 制作的离线倒数与水彩日签。在线试试一张照片如何逐日变清晰。">
   <meta name="theme-color" content="#f8f8f5">
   <title>日帧 FrameDate · 记得那一天，也喜欢今天。</title>
   <link rel="canonical" href="https://date.thelinkfx.com/">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="phone.css">
+  <link rel="stylesheet" href="daily.css">
+  <script defer src="phone.js"></script>
+  <script defer src="cards.js"></script>
+  <script defer src="atmosphere.js"></script>
+  <script defer src="daily.js"></script>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=xiaomao1" sizes="16x16 32x32 48x48 64x64">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <div class="wrap">
     <header class="site-header">
-      <a class="brand" href="./" aria-label="日帧 FrameDate 首页"><span class="seal" aria-hidden="true">日帧</span><span class="brand-name">日帧<span>FRAMEDATE</span></span></a>
+      <a class="brand" href="./" aria-label="日帧 FrameDate 首页"><span class="brand-cat" aria-hidden="true"></span><span class="brand-name">日帧<span>FRAMEDATE</span></span></a>
       <nav class="nav" aria-label="主导航"><a href="#days">日子</a><a href="#daily">日签</a><a href="support/">支持</a></nav>
     </header>
     <main id="main">
@@ -22,12 +31,12 @@
           <p class="eyebrow">A little frame for your days</p>
           <h1 id="hero-title">记得那一天，<br>也喜欢<em>今天</em>。</h1>
           <p class="intro">期待下一次见面，记得走过的每一天。<br>一张照片，一个日期，还有小毛陪你的日签。</p>
-          <div class="actions"><a class="button" href="#days">认识日帧 <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/helloasv/FrameDate">在 GitHub 关注进展 ↗</a></div>
-          <p class="release-note">1.0.0 开发中 · 为 iOS 17 及以上版本设计<br>尚未在 App Store 上架，当前不提供正式下载。</p>
+          <div class="actions"><a class="button" href="try/">体验照片显影 <span aria-hidden="true">→</span></a><a class="text-link" href="#daily">翻一页日签 ↓</a></div>
+          <p class="release-note">iOS 17+ · Android 8+ 　开发预览<br>尚未在 App Store 或 Google Play 上架。</p>
         </div>
         <div class="hero-visual">
-          <div class="phone"><img src="assets/home.png" alt="日帧 iPhone 原生界面预览：照片封面、倒数与日子列表" width="1206" height="2622" fetchpriority="high"></div>
-          <p class="photo-caption">iPhone 原生界面 · 开发预览</p>
+          <div class="phone"><picture><source type="image/webp" srcset="assets/home.webp"><img src="assets/home.png" alt="日帧 iPhone 原生界面预览：照片封面、倒数与日子列表" width="1206" height="2622" fetchpriority="high"></picture></div>
+          <p class="photo-caption">显影 · 交互预览</p>
         </div>
       </section>
       <div class="index-strip" aria-label="日帧的三个心意"><p><span>01 / DAYS</span> 让期待有个位置</p><p><span>02 / DAILY</span> 每天留一点诗意</p><p><span>03 / YOURS</span> 私人的，留在身边</p></div>
@@ -35,25 +44,41 @@
         <div class="section-heading"><div><p class="eyebrow">01 / 值得记住</p><h2 id="days-title">有些日子，<br>值得轻轻放在眼前。</h2></div><p>生日、交稿日、一起走过的第几天。按自己的节奏整理，让重要的日子清清楚楚，也让普通的一天多一点期待。</p></div>
         <div class="features">
           <article class="feature"><span class="number">01.1</span><h3>下一次，与第几天</h3><p>倒数未来，记下过去。纪念日可按年重复，日期随你选择的时区计算，提醒交给系统在当天轻轻叫你一声。</p></article>
-          <article class="feature"><span class="number">01.2</span><h3>让照片慢慢抵达</h3><p>选一张喜欢的合照。最初隔着薄雾，仍能看清表情。越靠近那天，纹理和色彩越清晰。当天恢复原图。</p></article>
-          <article class="feature"><span class="number">01.3</span><h3>抬眼，就能看到</h3><p>把日子放上主屏幕。工作日期优先清楚好读，私人的纪念可以藏起标题与照片。组件刷新由 iOS 安排。</p></article>
+          <article class="feature"><span class="number">01.2</span><h3>让照片慢慢抵达</h3><p>选一张喜欢的合照。最初隔着薄雾，仍能看清表情。越靠近那天，纹理和色彩越清晰。当天恢复原图。</p><a class="text-link" href="try/">用自己的照片试一试 →</a></article>
+          <article class="feature"><span class="number">01.3</span><h3>抬眼，就能看到</h3><p>把日子放上主屏幕。工作日期优先清楚好读，私人的纪念可以藏起标题与照片。组件刷新由手机系统安排。</p></article>
         </div>
       </section>
       <section class="chapter" id="daily" aria-labelledby="daily-title">
         <div class="daily-story">
-          <figure class="artwork"><div class="watercolor" role="img" aria-label="戴朱红领巾的小毛和小狗，一起在海边看日出"></div><blockquote>愿心不畏惧，<br>愿人抬起头来。<span>抬<br>头</span></blockquote><figcaption>泰戈尔《吉檀迦利》之三十五 · 日帧译</figcaption></figure>
-          <div><p class="eyebrow">02 / 小毛日签</p><h2 id="daily-title">日子很长，<br>今天也有今天的光。</h2><p>一只戴红领巾的小黑猫，一幅淡淡的水彩，一段值得再读一遍的话。诗、译作与日常白话，和季节、节日以及你的心情相遇。</p><p>比如，春节那天小毛坐在门前，等着说一句「回家不用带好消息，你回来，就是好消息。」</p><p class="small">随应用附带插画与文字，离线可读。图文会轮换，文字保留作者与出处。</p></div>
+          <div class="book"><figure class="artwork"><div class="watercolor" role="img" aria-label="戴朱红领巾的小毛和小狗，一起在海边看日出"></div><blockquote>愿心不畏惧，<br>愿人抬起头来。<span>抬<br>头</span></blockquote><figcaption>泰戈尔《吉檀迦利》之三十五 · 日帧译</figcaption></figure>
+            <div class="reader-controls" hidden>
+              <button type="button" class="motion" aria-label="暂停画中动效">暂停动效</button>
+              <div class="paging">
+                <button type="button" class="previous" aria-label="上一张日签">←</button>
+                <span class="folio">01 / 04</span>
+                <button type="button" class="next" aria-label="下一张日签">→</button>
+              </div>
+            </div>
+            <div class="announce" role="status"></div>
+          </div>
+          <div><p class="eyebrow">02 / 小毛日签</p><h2 id="daily-title">日子很长，<br>今天也有今天的光。</h2><p>小毛会替一棵芽撑伞，也会在亮着灯的门口等你。每一页，都是一幅水彩和一句写在画里的话。</p><p><span class="flip-hint">这里选了四页，写给不同的日子。</span></p><a class="film-link" href="assets/xiaomao.mp4"><span aria-hidden="true">▷</span> 看短片《小毛的四季》<small>00:16</small></a>
+            <p class="small">网页为动态选读，手机端可离线阅读静态日签，查看原文、译文与出处。</p>
+            <dialog class="cinema" aria-label="小毛的四季，16 秒无声短片">
+              <div class="film-head">小毛的四季 <button type="button" aria-label="关闭短片">关闭 ×</button></div>
+              <video controls muted playsinline preload="none" aria-label="小毛在雪里等人、替新芽撑伞、陪小狗看海、背起包出门"></video>
+              <a href="assets/xiaomao.mp4" download="小毛的四季.mp4">保存短片 · 1.35 MB</a>
+            </dialog></div>
         </div>
         <div class="screens" aria-label="更多原生预览">
-          <figure class="screen-panel"><img src="assets/daily.png" alt="小毛日签的 iPhone 原生开发预览，展示新春两字印、手写短句和雪中等候的小毛" width="1206" height="2622" loading="lazy"><figcaption><span>01</span>一页日签，把今天留住。</figcaption></figure>
-          <figure class="screen-panel"><img src="assets/widget-preview.png" alt="日帧小组件的原生开发预览，展示日期倒数与图文日签" width="1206" height="2622" loading="lazy"><figcaption><span>02</span>桌面组件的四种样式预览。</figcaption></figure>
+          <figure class="screen-panel"><picture><source type="image/webp" srcset="assets/daily.webp"><img src="assets/daily.png" alt="小毛日签的 iPhone 原生开发预览，展示新春两字印、手写短句和雪中等候的小毛" width="1206" height="2622" loading="lazy"></picture><figcaption><span>01</span>一页日签，把今天留住。</figcaption></figure>
+          <figure class="screen-panel"><picture><source type="image/webp" srcset="assets/widget-preview.webp"><img src="assets/widget-preview.png" alt="日帧小组件的原生开发预览，展示日期倒数与图文日签" width="1206" height="2622" loading="lazy"></picture><figcaption><span>02</span>桌面组件的四种样式预览。</figcaption></figure>
         </div>
       </section>
       <section class="chapter" aria-labelledby="privacy-title">
         <div class="section-heading"><div><p class="eyebrow">03 / 安心放在这里</p><h2 id="privacy-title">你的日子，<br>先属于你自己。</h2></div><p>首版以本机保存为基础。打开就能用，无需注册，也无需把私人记录交给一个账号。</p></div>
-        <div class="privacy-grid"><div><h3>离线，也是一种从容。</h3><ul class="quiet-list"><li>事件、照片与偏好保存在本机</li><li>没有广告，也没有行为分析 SDK</li><li>随附日签、日期计算与组件可离线使用</li><li>可自行导出备份，换机前记得保存</li></ul></div><div><h3>每一次连接，都由你选择。</h3><p>手动更新公共日签、主动获取城市天气时，应用才会连接 GitHub 或 Open-Meteo。对方会接触 IP 等网络信息。事件、照片与心情不会随请求上传。</p><p>未来若提供可选同步，会先说明数据流、更新隐私说明，再由你决定是否开启。首版没有账号或云同步。</p><a class="text-link" href="privacy/">阅读完整隐私说明 ↗</a></div></div>
+        <div class="privacy-grid"><div><h3>离线，也是一种从容。</h3><ul class="quiet-list"><li>事件、照片选择与偏好保存在本机</li><li>没有广告，也没有行为分析 SDK</li><li>随附日签、日期计算与组件可离线使用</li><li>可自行导出备份，换机前记得保存</li></ul></div><div><h3>每一次连接，都由你选择。</h3><p>手动更新公共日签、主动获取城市天气时，应用才会连接 GitHub 或 Open-Meteo。对方会接触 IP 等网络信息。事件、照片与心情不会随请求上传。</p><p>未来若提供可选同步，会先说明数据流、更新隐私说明，再由你决定是否开启。首版没有账号或云同步。</p><a class="text-link" href="privacy/">阅读完整隐私说明 ↗</a></div></div>
       </section>
-      <section class="closing" aria-labelledby="closing-title"><p class="eyebrow">Made for the days that matter</p><h2 id="closing-title">给重要的日子，一个小小的框。</h2><p>日帧 1.0.0 正在开发。正式版的下载方式会在这里公布。</p><div class="actions"><a class="button" href="https://github.com/helloasv/FrameDate">查看项目进展 <span aria-hidden="true">↗</span></a><a class="text-link" href="about/">关于日帧与素材出处</a></div></section>
+      <section class="closing" aria-labelledby="closing-title"><p class="eyebrow">Made for the days that matter</p><h2 id="closing-title">给重要的日子，一个小小的框。</h2><p>iOS 1.0.0 与 Android 0.1.0 正在开发。正式版下载方式将在这里公布。</p><div class="actions"><a class="button" href="https://github.com/helloasv/FrameDate">查看项目进展 <span aria-hidden="true">↗</span></a><a class="text-link" href="about/">关于日帧与素材出处</a></div></section>
     </main>
     <footer class="footer"><p>© 2026 日帧 FrameDate 项目贡献者</p><nav aria-label="页脚"><a href="privacy/">隐私</a><a href="support/">支持</a><a href="about/">关于与来源</a><a href="https://github.com/helloasv/FrameDate">GitHub ↗</a></nav></footer>
   </div>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在网页里体验日帧的照片显影。用七秒看完一年的变化。照片仅在当前页面显示，不上传、不保存。">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob:; manifest-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>一年，慢慢显影 · 日帧网页体验</title>
+  <link rel="canonical" href="https://date.thelinkfx.com/try/">
+  <link rel="stylesheet" href="reveal.css">
+  <script src="reveal.js" defer></script>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=xiaomao1" sizes="16x16 32x32 48x48 64x64">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+  <a class="skip" href="#main">跳到体验</a>
+  <div class="wrap">
+    <header class="site-header">
+      <a class="brand" href="../" aria-label="返回日帧官网"><span class="brand-cat" aria-hidden="true"></span><span class="brand-name">日帧<span>FRAMEDATE</span></span></a>
+      <a class="back" href="../">返回官网 <span aria-hidden="true">↗</span></a>
+    </header>
+    <main id="main">
+      <div class="introduction">
+        <p class="eyebrow">FRAMEDATE / 网页体验</p>
+        <h1>一年，<br>慢慢显影。</h1>
+        <p class="intro">把期待交给日子。<br>从隔着一层薄雾，到看清每一处细节。<br>越靠近那一天，画面越清晰。</p>
+        <p class="edition">01 / 照片显影<span>浏览器模拟 · 实际效果以应用为准</span></p>
+      </div>
+      <section class="experience" aria-label="照片显影交互体验">
+        <figure id="picture">
+          <img id="sharp" src="sunrise.jpg" alt="示例画作，莫奈《印象·日出》" width="960" height="745">
+          <div class="veil" aria-hidden="true"><img id="frost" src="sunrise.jpg" alt="" width="960" height="745"></div>
+          <span class="original-badge">原图对比</span>
+        </figure>
+        <div class="info">
+          <div><h2 id="title">去海边看日出</h2><p id="hint">薄雾里，画面已在眼前。</p></div>
+          <output aria-live="off" id="value" for="range"><strong>365</strong> 天后</output>
+        </div>
+        <div class="timeline">
+          <div class="ticks" aria-hidden="true"></div>
+          <input type="range" id="range" min="0" max="365" step="1" value="0" aria-label="已走过的天数" aria-valuetext="还有 365 天">
+          <div class="dates" aria-label="选择显影节点"><button type="button" data-day="365" aria-pressed="true">剩 365 天</button><button type="button" data-day="180" aria-pressed="false">剩 180 天</button><button type="button" data-day="30" aria-pressed="false">剩 30 天</button><button type="button" data-day="0" aria-pressed="false">当天</button></div>
+        </div>
+        <div class="controls"><button type="button" id="play" class="primary" aria-pressed="false">播放 7 秒</button><button type="button" id="compare" aria-pressed="false">查看原图</button><label class="choose">用我的照片<input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="选择本机照片"></label></div>
+        <p class="instruction">拖动日期，看看纹理与色彩怎样回来。也可以试试自己的照片，照片只在本页显示，不会上传。</p>
+        <p id="motion-note" hidden>已遵循系统的减少动态效果设置，播放会直接切到当天，你也可以拖动日期逐步查看。</p>
+        <p id="message" role="status" aria-live="polite"></p>
+        <button type="button" id="reset" class="reset" hidden>清除照片，换回示例</button>
+        <noscript><p>请启用 JavaScript 后体验日期拖动与照片显影。上方展示示例原图。</p></noscript>
+      </section>
+    </main>
+    <footer>
+      <div><p class="footer-title">你的照片，只留在这一页。</p><p>所选照片仅通过本地临时链接显示，不上传、不持久保存，也不追踪使用行为。清除、刷新或关闭页面后释放。</p></div>
+      <p class="source">示例画作 · 莫奈《印象·日出》，1872 年<br>图源 Wikimedia Commons · 公有领域画作<br><a href="../about/">素材出处</a><span aria-hidden="true"> / </span><a href="../privacy/">隐私说明</a></p>
+    </footer>
+  </div>
+</body>
+</html>

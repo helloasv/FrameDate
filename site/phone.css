@@ -1,0 +1,39 @@
+/* Coordinates follow the 1206 × 2622 native home preview. */
+.hero-visual.phone-interactive{flex-direction:column;gap:0}
+.phone-screen{position:relative;container-type:inline-size;width:100%;line-height:0}
+.phone-scene{position:absolute;left:9.78%;top:20.175%;width:80.6%;height:22.464%;border-radius:5.1% / 8.4%;overflow:hidden;isolation:isolate;background:#dbe1dd;pointer-events:none}
+.phone-scene-sharp,.phone-scene-rim,.phone-scene-rim:before,.phone-scene:after{position:absolute;inset:0}
+.phone-scene-sharp,.phone-scene-rim:before{background:url("try/sunrise.jpg") center/cover no-repeat}
+.phone-scene-sharp{filter:var(--phone-lens,none)}
+.phone-scene-rim{opacity:var(--phone-mist,0);mask-image:linear-gradient(black,transparent 38%,transparent 62%,black),linear-gradient(to right,black,transparent 38%,transparent 62%,black);-webkit-mask-image:linear-gradient(black,transparent 38%,transparent 62%,black),linear-gradient(to right,black,transparent 38%,transparent 62%,black)}
+.phone-scene-rim:before{content:"";filter:var(--phone-rim,none)}
+.phone-scene:after{content:"";background:white;opacity:var(--phone-paper,0)}
+.phone-detail{position:absolute;left:9.4%;top:43.3%;width:81.2%;height:12.1%;background:#e8edf1;color:#252b31;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.3;pointer-events:none}
+.phone-native-ticks{display:flex;align-items:center;justify-content:space-between;height:4.3cqw;margin:0 1.2cqw}
+.phone-native-ticks i{height:1.8cqw;width:.22cqw;background:#979d9f}
+.phone-native-ticks i:nth-child(5n+1){height:3cqw}
+.phone-native-ticks i.now{height:4.3cqw;width:.45cqw;background:#aa5328}
+.phone-native-scale{display:flex;justify-content:space-between;color:#646b70;font-size:3.1cqw;margin:1.3cqw 1.2cqw 3.9cqw}
+.phone-native-info{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.phone-native-title{font-size:4cqw;font-weight:600;white-space:nowrap}
+.phone-native-date{display:block;font-size:3.1cqw;line-height:1.5;color:#81898e;font-weight:400;font-variant-numeric:tabular-nums;margin-top:1cqw}
+.phone-native-value{display:flex;gap:1cqw;align-items:baseline;white-space:nowrap;color:#858d91;font-size:3cqw}
+.phone-native-value strong{font:300 8.2cqw/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#252b31;letter-spacing:-.35cqw}
+.phone-controls{width:min(300px,100%);margin:20px auto 0;color:var(--ink);font:12px/1.5 var(--sans);text-align:left}
+.phone-controls-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:3px}
+.phone-controls-head label{color:var(--muted);font-size:11px;letter-spacing:.06em}
+.phone-controls output{font-variant-numeric:tabular-nums;font-size:12px}
+.phone-controls input[type=range]{display:block;appearance:none;-webkit-appearance:none;width:100%;height:32px;padding:0;margin:0;background:transparent;cursor:ew-resize;touch-action:pan-y}
+.phone-controls input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--rule)}
+.phone-controls input[type=range]::-moz-range-track{height:2px;background:var(--rule)}
+.phone-controls input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:20px;margin-top:-9px;border:3px solid var(--paper);border-radius:5px;background:var(--red);box-shadow:0 0 0 1px var(--rule)}
+.phone-controls input[type=range]::-moz-range-thumb{width:6px;height:14px;border:3px solid var(--paper);border-radius:5px;background:var(--red);box-shadow:0 0 0 1px var(--rule)}
+.phone-controls-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.phone-controls-ends{display:flex;gap:16px;color:var(--muted);font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+.phone-controls-actions{display:flex;gap:4px}
+.phone-controls button{font:12px/1 var(--sans);min-height:44px;min-width:44px;border:0;background:transparent;color:var(--ink);padding:8px 7px;cursor:pointer;touch-action:manipulation}
+.phone-controls button:first-child{color:var(--red);min-width:74px}
+.phone-controls button:hover{color:var(--red)}
+.phone-controls button:focus-visible,.phone-controls input:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:3px}
+.phone-interactive .photo-caption{bottom:140px}
+@media(max-width:620px){.phone-controls{width:min(280px,100%);margin-top:20px}.phone-interactive .photo-caption{bottom:155px;right:3px}.phone-controls button{font-size:13px}}

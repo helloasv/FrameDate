@@ -1,11 +1,27 @@
 # 日帧官网
 
-四个静态页面面向 iOS 1.0.0 开发预览，目标站点为 `https://date.thelinkfx.com/`。支持和隐私页固定为 `/support/`、`/privacy/`。站点只提供产品信息和反馈入口，没有用户数据库或登录功能。账号扩展计划见[预留方案](../docs/account-sync.md)。
+[官网](https://date.thelinkfx.com/) · [照片显影](https://date.thelinkfx.com/try/) · [四季日签](https://date.thelinkfx.com/#daily) · [关于](https://date.thelinkfx.com/about/) · [支持](https://date.thelinkfx.com/support/) · [隐私](https://date.thelinkfx.com/privacy/)
 
-在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory site`，访问 `http://127.0.0.1:8080/`。分别检查 320、390、768 和桌面宽度，确认图片、目录链接、反馈邮箱与折叠问答均可用。
+这是 iOS 1.0.0 与 Android 0.1.0 的静态开发预览。交互在浏览器本地完成。站点没有登录、照片上传、用户数据库或同步服务。未来可选同步见[预留方案](../docs/account-sync.md)。
 
-## 更新
+## 在本机查看
 
-- 将同一次 iPhone 17 模拟器工作流的 `home.png`、`daily.png`、`widget-preview.png` 原图放在 assets 下。仅展示虚构事件和项目授权素材。当前图来自[原生工作流](https://github.com/helloasv/FrameDate/actions/runs/52492779184)。`season.webp` 与 shared 下的副本保持一致。
-- 仅部署 index.html、styles.css、assets 中上述四张图片和三个子目录中的 index.html。按文件核对 SHA-256，不发布 README、仓库、备份或部署配置。准备独立站点根目录和主机名，切换前后验证配置、HTTPS、缺失资源返回 404 以及原有站点正常。禁止目录索引和访问日志，错误日志仅限严重级别。页面不需要脚本、外部图片、第三方字体或 Cookie。
-- 首发前确认运营者、政策生效日期、适用市场和实际分发包。核对主机日志策略、邮箱收件与支持响应，再从外网复核所有面向用户的地址。没有商店公开链接时不展示下载按钮。
+在仓库根目录执行 `python -m http.server 8080 --bind 127.0.0.1 --directory site`，打开 [本地首页](http://127.0.0.1:8080/)。仓库已带运行所需资源。
+
+- 用 320、390、768、1360 四种宽度检查五页，核对页头、标签图标、页内链接、邮箱与折叠问答。
+- 首页在原生截图的封面位置模拟 7 秒显影。拖动滑杆，对照日期、剩余天数和清晰度。验证暂停、重播、离屏停止、减少动态效果和禁用脚本后的静态回退。
+- 试着左右滑动、按方向键和连续翻页。日签采用应用的手写字位、朱印和水彩。网页四页日期是选读样例。雪、雨、波光和落叶由 Canvas 绘制。暂停后画面应静止，离屏不再请求新帧。16 秒[无声短片](assets/xiaomao.mp4)由这四页生成，只有点播放才加载。
+- 在 /try/ 拖到首日和当天，对照原图。试用本机照片，检查无上传、清除后恢复示例、损坏文件有提示。不要在测试资源或提交中放入私人照片、事件或账号信息。
+
+## 更新素材
+
+- 修改日签要同步 [shared/catalog.json](../shared/catalog.json) 及[共享字体](../shared/fonts/Notices.txt)。安装 fonttools 4.65.0、brotli 和 FFmpeg 后，运行 `python site/prepare.py`。脚本从应用图标生成多尺寸 favicon、Apple 触屏及清单图标，并从共享目录提取四张日签、手写字体子集、字体许可和示例画作。发布前核对每页字序、图文位置和两字朱印。若更新了四季选读，重新录制短片并核对时长与体积。
+- 首页三张 PNG 分别为 home、daily、widget-preview，取自[原生工作流](https://github.com/helloasv/FrameDate/actions/runs/52492779184)的同一台 iPhone 17。只展示示例资料。替换首页时复核 phone.css 的定位。season.webp 与 shared 的水彩一致。
+- 每张 PNG 保留原始尺寸，生成同名 WebP。以第一张为例，运行 `ffmpeg -i site/assets/home.png -c:v libwebp -quality 91 -compression_level 6 site/assets/home.webp`。picture 元素为旧浏览器保留 PNG。
+
+## 部署检查
+
+1. 运行 `python site/package_site.py`，只部署生成的 31 文件归档，按清单核对 SHA-256。不要公开开发脚本、仓库、备份或服务器配置。
+2. 独立主机名，配置 HTTPS 和 HTTP 跳转。仅首页和 /try/ 可执行本站脚本。首页允许本站字体和视频，/try/ 允许本地 blob 图片。页面禁止外部嵌入、联网脚本请求和表单提交。保留 nosniff 与 no-referrer。关闭目录索引和常规访问日志，错误日志仅限严重级别。
+3. 校验配置后切换到已核对的目录，保留上一版以便回退。复测公网资源、视频分段读取、无登录打开、无外部请求、缺失路径 404 以及原有站点正常。
+4. 上架前核实运营者、政策生效日期、适用地区、邮件收发和最终二进制数据行为。当前未上架，官网不提供正式安装链接。

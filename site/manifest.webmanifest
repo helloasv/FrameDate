@@ -1,0 +1,14 @@
+{
+  "name": "日帧 · FrameDate",
+  "short_name": "日帧",
+  "start_url": "/",
+  "display": "browser",
+  "description": "照片显影、纪念日与小毛的水彩日签",
+  "lang": "zh-CN",
+  "theme_color": "#f8f8f5",
+  "background_color": "#f8f8f5",
+  "icons": [
+    {"src": "/assets/xiaomao-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "/assets/xiaomao-512.png", "type": "image/png", "sizes": "512x512"}
+  ]
+}
