@@ -1,0 +1,152 @@
+[
+  {
+    "key": "6d098c75",
+    "match": "行到",
+    "id": "cloud",
+    "art": 0,
+    "seal": "看云",
+    "by": "王维《终南别业》",
+    "zh": "行到水穷处，\n坐看云起时。",
+    "en": "Where the water ends,\nI sit and watch clouds rise."
+  },
+  {
+    "key": "5bb5c590",
+    "match": "潮平",
+    "id": "tide",
+    "art": 3,
+    "seal": "顺风",
+    "by": "王湾《次北固山下》",
+    "zh": "潮平两岸阔，\n风正一帆悬。",
+    "en": "Full tide, wide banks.\nOne sail in a steady wind."
+  },
+  {
+    "key": "cb168b3b",
+    "match": "夜來",
+    "id": "spring-morning",
+    "art": 6,
+    "seal": "听雨",
+    "by": "孟浩然《春晓》",
+    "zh": "夜来风雨声，\n花落知多少。",
+    "en": "Wind and rain last night.\nHow many petals fell?"
+  },
+  {
+    "key": "0bed9b02",
+    "match": "野曠",
+    "id": "river",
+    "art": 2,
+    "seal": "亲近",
+    "by": "孟浩然《宿建德江》",
+    "zh": "野旷天低树，\n江清月近人。",
+    "en": "The sky stoops to trees.\nThe moon draws near."
+  },
+  {
+    "key": "00f12a19",
+    "match": "明月",
+    "id": "after-rain",
+    "art": 0,
+    "seal": "静坐",
+    "by": "王维《山居秋暝》",
+    "zh": "明月松间照，\n清泉石上流。",
+    "en": "Moonlight through pines.\nClear water over stones."
+  },
+  {
+    "key": "9972f7bb",
+    "match": "晚來",
+    "id": "snow",
+    "art": 4,
+    "seal": "相邀",
+    "by": "白居易《问刘十九》",
+    "zh": "晚来天欲雪，\n能饮一杯无？",
+    "en": "Snow this evening, perhaps.\nWill you stay for a cup?"
+  },
+  {
+    "key": "2c152693",
+    "match": "海上",
+    "id": "shared-moon",
+    "art": 2,
+    "seal": "遥望",
+    "by": "张九龄《望月怀远》",
+    "zh": "海上生明月，\n天涯共此时。",
+    "en": "Moonrise over the sea.\nFar apart, one hour."
+  },
+  {
+    "key": "fe6f4b72",
+    "match": "海內",
+    "id": "friend",
+    "art": 2,
+    "seal": "问候",
+    "by": "王勃《送杜少府之任蜀州》",
+    "zh": "海内存知己，\n天涯若比邻。",
+    "en": "With a friend like you,\nafar feels next door."
+  },
+  {
+    "key": "63950163",
+    "match": "白日",
+    "id": "setting",
+    "art": 5,
+    "seal": "远眺",
+    "by": "王之涣《登鹳雀楼》",
+    "zh": "白日依山尽，\n黄河入海流。",
+    "en": "Sun behind the mountains.\nYellow River to the sea."
+  },
+  {
+    "key": "12fdaad8",
+    "match": "會當",
+    "id": "summit",
+    "art": 0,
+    "seal": "登高",
+    "by": "杜甫《望岳》",
+    "zh": "会当凌绝顶，\n一览众山小。",
+    "en": "One day on the summit,\nall peaks will seem small."
+  },
+  {
+    "key": "0ae0e3bd",
+    "match": "春潮",
+    "id": "ferry",
+    "art": 3,
+    "seal": "停泊",
+    "by": "韦应物《滁州西涧》",
+    "zh": "春潮带雨晚来急，\n野渡无人舟自横。",
+    "en": "Rain swells the spring tide.\nA lone boat turns sideways."
+  },
+  {
+    "key": "c348bc2e",
+    "match": "長風",
+    "id": "sail",
+    "art": 3,
+    "seal": "扬帆",
+    "by": "李白《行路难》",
+    "zh": "长风破浪会有时，\n直挂云帆济沧海。",
+    "en": "One day the wind will rise.\nMy sail will cross the sea."
+  },
+  {
+    "key": "1f83fccf",
+    "match": "浮雲",
+    "id": "farewell",
+    "art": 5,
+    "seal": "珍重",
+    "by": "李白《送友人》",
+    "zh": "浮云游子意，\n落日故人情。",
+    "en": "A cloud drifts as you go.\nThe sun lingers as I do."
+  },
+  {
+    "key": "a2b4fe60",
+    "match": "道由",
+    "id": "path",
+    "art": 0,
+    "seal": "寻路",
+    "by": "刘眘虚《阙题》",
+    "zh": "道由白云尽，\n春与青溪长。",
+    "en": "The path ends in clouds.\nSpring flows with the brook."
+  },
+  {
+    "key": "d12edd29",
+    "match": "天階",
+    "id": "stars",
+    "art": 2,
+    "seal": "看星",
+    "by": "杜牧《秋夕》",
+    "zh": "天阶夜色凉如水，\n坐看牵牛织女星。",
+    "en": "Night cool as water.\nTwo stars across the sky."
+  }
+]

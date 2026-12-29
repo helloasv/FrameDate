@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "All dates use the proleptic Gregorian calendar and strict YYYY-MM-DD, years 0001–9999.",
+    "diff is signed to-minus-from; elapsed is signed today-minus-original.",
+    "Annual targets include today, never precede the original, and roll after today.",
+    "Leap policies: feb28 (default), mar1, skip (only actual Feb 29 occurrences).",
+    "years counts completed calendar years, clamped to zero; use the selected leap policy's anniversary boundary. skip uses March 1 in non-leap years, not a count of occurrences.",
+    "Invalid arithmetic or describe input throws; valid returns false. Out-of-range results throw."
+  ],
+  "cases": [
+    {"id":"valid-leap-2000","op":"valid","args":["2000-02-29"],"expected":true},
+    {"id":"invalid-century-1900","op":"valid","args":["1900-02-29"],"expected":false},
+    {"id":"invalid-century-2100","op":"valid","args":["2100-02-29"],"expected":false},
+    {"id":"invalid-short-date","op":"valid","args":["2026-2-01"],"expected":false},
+    {"id":"invalid-day","op":"valid","args":["2026-04-31"],"expected":false},
+    {"id":"valid-2200","op":"valid","args":["2200-12-31"],"expected":true},
+    {"id":"add-century","op":"add","args":["2100-02-28",1],"expected":"2100-03-01"},
+    {"id":"add-leap","op":"add","args":["2000-02-28",1],"expected":"2000-02-29"},
+    {"id":"add-backwards","op":"add","args":["2027-01-01",-1],"expected":"2026-12-31"},
+    {"id":"diff-cross-year","op":"diff","args":["2026-12-31","2027-01-02"],"expected":2},
+    {"id":"diff-negative","op":"diff","args":["2027-01-02","2026-12-31"],"expected":-2},
+    {"id":"diff-dst-spring","op":"diff","args":["2026-03-07","2026-03-09"],"expected":2},
+    {"id":"diff-dst-fall","op":"diff","args":["2026-10-31","2026-11-02"],"expected":2},
+    {"id":"one-off-past","op":"describe","args":[{"date":"2025-12-29","annual":false},"2026-12-29"],"expected":{"target":"2025-12-29","days":-365,"elapsed":365,"years":1,"label":"已过 365 天"}},
+    {"id":"one-off-future","op":"describe","args":[{"date":"2027-01-01","annual":false},"2026-12-29"],"expected":{"target":"2027-01-01","days":3,"elapsed":-3,"years":0,"label":"还有 3 天"}},
+    {"id":"one-off-today","op":"describe","args":[{"date":"2026-12-29","annual":false},"2026-12-29"],"expected":{"target":"2026-12-29","days":0,"elapsed":0,"years":0,"label":"今天"}},
+    {"id":"annual-today","op":"describe","args":[{"date":"2020-12-29","annual":true},"2026-12-29"],"expected":{"target":"2026-12-29","days":0,"elapsed":2191,"years":6,"label":"今天"}},
+    {"id":"annual-roll-tomorrow","op":"describe","args":[{"date":"2020-12-29","annual":true},"2026-12-30"],"expected":{"target":"2027-12-29","days":364,"elapsed":2192,"years":6,"label":"还有 364 天"}},
+    {"id":"annual-before-original","op":"describe","args":[{"date":"2028-01-01","annual":true},"2026-12-29"],"expected":{"target":"2028-01-01","days":368,"elapsed":-368,"years":0,"label":"还有 368 天"}},
+    {"id":"leap-default-feb28","op":"describe","args":[{"date":"2024-02-29","annual":true},"2025-02-28"],"expected":{"target":"2025-02-28","days":0,"elapsed":365,"years":1,"label":"今天"}},
+    {"id":"leap-mar1","op":"describe","args":[{"date":"2024-02-29","annual":true,"leap":"mar1"},"2025-02-28"],"expected":{"target":"2025-03-01","days":1,"elapsed":365,"years":0,"label":"还有 1 天"}},
+    {"id":"leap-skip","op":"describe","args":[{"date":"2024-02-29","annual":true,"leap":"skip"},"2025-03-01"],"expected":{"target":"2028-02-29","days":1095,"elapsed":366,"years":1,"label":"还有 1095 天"}},
+    {"id":"leap-skip-before-boundary","op":"describe","args":[{"date":"2024-02-29","annual":true,"leap":"skip"},"2025-02-28"],"expected":{"target":"2028-02-29","days":1096,"elapsed":365,"years":0,"label":"还有 1096 天"}},
+    {"id":"leap-skip-century","op":"describe","args":[{"date":"2096-02-29","annual":true,"leap":"skip"},"2100-02-28"],"expected":{"target":"2104-02-29","days":1461,"elapsed":1460,"years":3,"label":"还有 1461 天"}},
+    {"id":"leap-skip-today","op":"describe","args":[{"date":"2024-02-29","annual":true,"leap":"skip"},"2028-02-29"],"expected":{"target":"2028-02-29","days":0,"elapsed":1461,"years":4,"label":"今天"}}
+  ]
+}

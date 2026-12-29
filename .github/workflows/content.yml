@@ -1,0 +1,41 @@
+name: Review calendar updates
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/content.yml
+permissions:
+  contents: read
+jobs:
+  candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: python -m pip install --only-binary=:all: -r tools/requirements.txt
+      - run: python tools/regions.py
+      - run: npm run sync
+      - run: node tools/catalog.cjs --candidate
+      - name: Summarize differences without publishing them
+        run: |
+          for source in shared/upstream/*.json shared/catalog.json; do
+            if ! cmp -s "$source" "tmp/candidates/$(basename "$source")"; then
+              echo "Review required for $source" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          python -m pip list --outdated --format=columns | grep -E '^(holidays|tzdata) ' >> "$GITHUB_STEP_SUMMARY" || true
+          echo "Latest candidates are available in the artifact. Verify dates against public notices before merging." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calendar-candidates
+          path: tmp/candidates/*.json
+          retention-days: 7

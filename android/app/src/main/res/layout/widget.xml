@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="#E9EDF1">
+<TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#252B31" android:textSize="16sp" android:maxLines="1"/>
+<TextView android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#252B31" android:textSize="30sp" android:fontFamily="monospace"/>
+<TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#637182" android:textSize="11sp"/>
+<ImageView android:id="@+id/widget_art" android:layout_width="match_parent" android:layout_height="70dp" android:scaleType="centerCrop" android:contentDescription="Daily illustration" android:visibility="gone"/>
+<TextView android:id="@+id/widget_poem" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#252B31" android:textSize="12sp" android:maxLines="3" android:visibility="gone"/>
+<TextView android:id="@+id/widget_flip" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="↻" android:textColor="#DF613E" android:textSize="18sp" android:gravity="end" android:visibility="gone"/></LinearLayout>

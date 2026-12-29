@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>日帧 · 桌面小组件试用</title>
+<style>
+@font-face{font-family:Writer;src:url('FONT_URL') format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#191b1e;--sub:#59616d;--bg:#e9ecf0;--card:#fafbfc;--orange:#d94c20;--stroke:#bac2ce;--hi:#fffffffa;--lo:#aeb7c485;--stories:url('STORIES_URL')}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:3.5vw 0}
+button{cursor:pointer;color:inherit;font:inherit;border:none;background:transparent;transition:color .18s,background .2s,transform .2s;touch-action:manipulation}
+button:active{transform:scale(.975)}
+button:focus-visible,input:focus-visible{outline:2px solid #1189c4;outline-offset:2px}
+main{width:min(1030px,92vw)}
+header,.line,nav,.rack,.choices,.mode,.metric,.control,.legend{display:flex;align-items:center}
+header{justify-content:space-between;margin:0 6px 25px}
+h1{font:400 20px Writer,monospace;letter-spacing:-1px;display:flex;gap:14px;align-items:center}
+h1 span{font:500 15px "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:1px;color:var(--sub)}
+nav,.choices{border-radius:24px;padding:4px;box-shadow:inset 3px 4px 8px var(--lo),inset -3px -4px 8px var(--hi)}
+nav button,.choices button{padding:0 15px;height:33px;border-radius:22px;font-size:13px;color:var(--sub)}
+[aria-pressed=true]{color:var(--ink);background:var(--bg);box-shadow:-2px -2px 5px var(--hi),3px 4px 7px var(--lo)}
+.board{isolation:isolate;border-radius:31px;position:relative;overflow:hidden;aspect-ratio:1.94;background:#8c9bad;display:flex;align-items:center;justify-content:center}
+.board:before{position:absolute;inset:-48px;z-index:-1;content:"";background:radial-gradient(ellipse 59% 95% at 0 2%,#e6e0d7,transparent 94%),radial-gradient(ellipse 54% 58% at 75% 0,#fbdfcf,transparent 90%),linear-gradient(160deg,#829cac 10%,#c9d5da 40%,#8aa5b9 59%,#33516b 82%);filter:blur(9px)}
+.board:after{position:absolute;inset:0;z-index:-1;content:"";background:radial-gradient(ellipse 70% 95% at 0 144%,#072733 20%,#375c6e 68%,transparent 72%),radial-gradient(ellipse 86% 80% at 95% 150%,#283c50 30%,#628599 76%,transparent 80%);filter:blur(19px)}
+.rack{display:grid;grid-template-columns:170px 170px 362px;gap:26px;width:754px;transform:scale(var(--zoom,1));flex-shrink:0}
+figure{width:100%;min-width:0}
+figcaption{text-align:center;margin-top:8px;font-size:12px;line-height:1.2;font-weight:500;color:white;text-shadow:0 1px 3px #17233299,0 0 4px #12263580}
+.widget{height:170px;position:relative;box-shadow:0 5px 16px #1628391e,0 0 0 .4px #ffffff44;border-radius:26px;overflow:hidden;background:var(--card)}
+.photo img,.haze,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:27% 39%}
+.photo img{filter:saturate(var(--sat));transform:scale(1.035)}
+.photo{clip-path:inset(0 round 26px)}
+.haze{border-radius:inherit;background:#ffeed53b;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);mask-image:radial-gradient(ellipse 69% 63% at 44% 40%,transparent 49%,#0005 73%,#000 104%);opacity:var(--haze);pointer-events:none}
+.shade{background:linear-gradient(transparent 43%,#14151550 60%,#030308c7 100%)}
+.photo .copy{position:absolute;inset:auto 15px 14px;color:#fff;text-shadow:0 1px 4px #0005}
+.copy>p{font-size:13px;font-weight:500;margin-bottom:2px}
+.metric{align-items:baseline;gap:4px;font-size:13px;white-space:nowrap;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.metric strong{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-weight:550;font-size:35px;line-height:1;letter-spacing:-1.45px}
+.job{padding:16px 17px;display:flex;flex-direction:column}
+.line{justify-content:space-between}
+.job .line span{color:var(--orange)}
+h2{font-weight:600;font-size:15.5px;letter-spacing:-.2px}
+.job .metric{margin-top:18px}
+.job .metric strong{font-size:42px}
+.job .when,.info .when{font:12px/1.45 Writer,monospace;color:var(--sub)}
+.job .when{margin-top:9px}
+.week{margin-top:auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week i{height:4px;border-radius:3px;background:var(--stroke)}
+.week i:nth-child(-n+4){background:var(--orange)}
+.medium{display:grid;grid-template-columns:172px 1fr}
+.visual{position:relative;overflow:hidden;background:#b8d1d5}
+.face,.word{position:absolute;inset:0;transition:transform .46s cubic-bezier(.22,.72,.22,1),opacity .3s;transform-origin:center}
+.face{background:#b2ccd5}
+.face canvas{height:100%;width:100%;object-fit:cover;object-position:54% 50%}
+.word{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;background:#fffdf7;color:#231f1a;padding:13px 13px 8px;font:600 13px/1.42 "Songti SC",SimSun,serif;opacity:0;transform:perspective(620px) rotateX(-110deg)}
+.word p{flex:none;white-space:nowrap;padding-left:4px;letter-spacing:.25px}
+.word small{position:absolute;right:13px;top:17px;writing-mode:vertical-rl;border-left:1px solid #ca614c;padding-left:3px;letter-spacing:1.5px;font:10px/1.27 "PingFang SC","Microsoft YaHei",sans-serif;color:#756d61;flex:none}
+.story-art{display:block;width:100%;aspect-ratio:1.5;background-image:var(--stories);background-size:200% 200%;mix-blend-mode:multiply;flex:none}
+.flipped .word{transform:none;opacity:1}
+.flipped .face{transform:perspective(620px) rotateX(110deg);opacity:0}
+.info{position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:16px 16px 15px 17px}
+.info .metric{margin:20px 0 7px}
+.info .metric strong{font-size:37px}
+#flip{position:absolute;top:5px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+#flip svg{color:var(--sub)}
+#flip:disabled{opacity:.33;cursor:default}
+.rail{margin-top:auto;height:14px;position:relative;background:repeating-linear-gradient(90deg,var(--sub) 0 1px,transparent 1px 5px);mask-image:linear-gradient(#000 0 55%,transparent 55%),repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 25px)}
+.rail:before{content:"";display:block;width:var(--walk);height:100%;background:var(--card);opacity:.67}
+.caret{position:absolute;bottom:14px;left:calc(17px + (100% - 33px)*var(--p));height:17px;border-radius:2px;background:#0aa9e2;width:2px}
+.line svg{display:block}
+.control{justify-content:space-between;gap:24px;margin:25px 4px 0}
+.mode{gap:12px;flex-shrink:0}
+.legend{min-width:0;flex:1;gap:14px;font-size:13px;color:var(--sub)}
+.legend span{flex-shrink:0}
+output{font:15px Writer,monospace;min-width:54px;color:var(--ink)}
+input[type=range]{appearance:none;height:34px;width:100%;min-width:30px;background:none;cursor:ew-resize;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--orange) var(--walk),var(--stroke) var(--walk))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #26375255;margin-top:-7.5px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--stroke)}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border:0;border-radius:50%;background:white}
+.soft{background:var(--bg);height:40px;min-width:41px;padding:0 15px;white-space:nowrap;border-radius:21px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;box-shadow:-4px -4px 10px var(--hi),5px 6px 11px var(--lo)}
+.soft:active{box-shadow:inset 2px 3px 5px var(--lo)}
+.soft svg{color:var(--orange)}
+.note{text-align:center;margin:18px auto 0;color:var(--sub);font-size:13px}
+.credit{font-size:11px;text-align:center;color:var(--sub);margin-top:9px;opacity:.82}
+a{color:inherit}
+body[data-look=dark]{--bg:#22252c;--card:#191b20;--ink:#f8f8f8;--sub:#b1b9c3;--hi:#393c45bb;--lo:#090a0e88;--stroke:#40434b;--orange:#ff8c67}
+body[data-look=dark] .board:before{filter:brightness(.48)}
+body[data-look=tint]{--ink:#243e52;--sub:#365b73;--card:#d6e7f1;--orange:#285372;--stroke:#a2bece}
+body[data-look=tint] .visual,body[data-look=tint] .photo{filter:grayscale(1)}
+body[data-look=tint] figure:not(:nth-child(2)) .widget:after{content:"";position:absolute;inset:0;pointer-events:none;background:#68b4e3;mix-blend-mode:color;opacity:.6}
+body[data-look=private] .photo img,body[data-look=private] .haze,body[data-look=private] .face canvas{visibility:hidden}
+body[data-look=private] .photo,body[data-look=private] .face{background:linear-gradient(150deg,#adbec2,#425566)}
+body[data-look=private] .face:before,body[data-look=private] .photo:before{content:"✳";font:normal 34px Arial;position:absolute;left:15px;top:10px;color:white}
+@media(max-width:820px){.control{flex-wrap:wrap;gap:14px}.legend{order:-1;min-width:100%}.board{aspect-ratio:1.65}}
+@media(max-width:690px){body{padding:18px 0}header{flex-direction:column;gap:13px;margin:0 0 17px}h1{font-size:17px}h1 span{font-size:13px}nav button{padding:0 11px}.board{width:100%;aspect-ratio:.93;border-radius:25px;position:relative}.rack{grid-template-columns:170px 170px;gap:15px 22px;width:362px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--zoom))}figure:last-child{grid-column:1/-1}.control{gap:10px;margin:12px 3px 0}.mode{gap:8px}.choices button,.soft{font-size:12px;padding:0 10px}.note{margin-top:15px;font-size:12px;max-width:32em}.credit{font-size:10px}}
+@media(max-width:410px){.control{justify-content:center}.choices{width:100%;justify-content:center}.choices button{flex:1}.legend{gap:10px}.soft{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<body data-look="light"><main>
+<header><h1>FrameDate<span>桌面小组件</span></h1>
+<nav aria-label="组件外观"><button data-look="light" aria-pressed="true">原彩</button><button data-look="dark">深色</button><button data-look="tint">着色</button><button data-look="private">隐私</button></nav></header>
+<div class="board"><div class="rack">
+<figure><div class="widget photo"><img src="PORTRAIT_URL" alt="示例合影"><div class="haze"></div><div class="shade"></div><div class="copy"><p id="relationship">相爱两周年</p><div class="metric" id="days"></div></div></div><figcaption>日帧</figcaption></figure>
+<figure><div class="widget job"><div class="line"><h2 id="job">提案交付</h2>
+<span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="17" rx="4"/><path d="M3 10h18M8 2v5m8-5v5"/></svg></span></div>
+<div class="metric">还有<strong>3</strong>天</div><div class="when">01.01 &nbsp; FRI</div><div class="week" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption>日帧</figcaption></figure>
+<figure><div class="widget medium flipped">
+<div class="visual"><div class="face"><canvas aria-hidden="true"></canvas></div><div class="word"></div></div>
+<div class="info"><h2 id="trip">去看海</h2>
+<button id="flip" title="切换画作与日签" aria-label="切换画作与日签"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 10a8 8 0 0 1 14-3l2 2m0-5v5h-5m5 5a8 8 0 0 1-14 3l-2-2m0 5v-5h5"/></svg></button>
+<div class="metric" id="away"></div><div class="when" id="when"></div><div class="rail"></div><div class="caret"></div></div></div><figcaption>日帧</figcaption></figure>
+</div></div>
+<div class="control">
+<div class="choices" aria-label="合照显示方式"><button data-count="down" aria-pressed="true">周年倒数</button><button data-count="up">在一起</button></div>
+<div class="legend"><span>365 天</span><input type="range" min="0" max="365" value="72" aria-label="预览合照和画作的显影进度"><span>当天</span><output></output></div>
+<div class="mode"><button class="soft" id="cycle" aria-pressed="false" title="每 3 秒切换的网页演示，不代表系统定时">早晚轮换</button><button class="soft" id="run">播放显影</button><button class="soft" id="change">换合照</button><input type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+</div>
+<div class="note" aria-live="polite"></div><div class="credit">网页预览 · 工作示例固定为 3 天 · <a href="https://www.pexels.com/photo/photography-of-a-couple-smiling-984922/">示例照片 Vera Arsic / Pexels</a></div>
+</main>
+<script>/*DEVELOP*/</script>
+<script>
+/*DAILY*/
+const $=s=>document.querySelector(s);
+const root=document.documentElement.style;
+const range=$('input[type=range]'),flip=$('#flip');
+let photoURL,kind='down',painting=null,anim=0,running=false,cycleTimer=0;
+let shownIndex=-1;
+function updateDaily(){
+const today=new Date(),localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+const storyIndex=Daybook.at(localDay),story=Daybook.cards[storyIndex];
+if(shownIndex===storyIndex)return;shownIndex=storyIndex;
+const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+$('.word').innerHTML='<p>'+story.lines.map(escapeHTML).join('<br>')+'</p><small>'+escapeHTML(story.by)+'</small>'+Daybook.art(storyIndex);
+$('.word').setAttribute('title',story.source);
+}
+updateDaily();addEventListener('focus',updateDaily);setInterval(updateDaily,30000);
+const source=new Image();source.onload=()=>{painting=Develop.prepare(source);render()};source.src='PAINTING_URL';
+function layout(){
+  const w=$('.board').clientWidth;
+  const zoom=innerWidth>690?w*.89/754:w*.898/362;
+  root.setProperty('--zoom',zoom);
+}
+addEventListener('resize',layout);layout();
+const isPrivate=()=>document.body.dataset.look==='private';
+function metric(n){return n?'还有<strong>'+n+'</strong>天':'<strong>今天</strong>'}
+function render(){
+  const elapsed=Number(range.value),d=365-elapsed,p=elapsed/365,up=kind==='up',hidden=isPrivate();
+  const haze=up||d===0?0:.16+.72*(1-p);
+  root.setProperty('--haze',haze);
+  root.setProperty('--sat',1-.135*haze);
+  root.setProperty('--p',p);root.setProperty('--walk',p*100+'%');
+  $('#days').innerHTML=up?'<strong>'+(730-d)+'</strong>天':metric(d);
+  $('#away').innerHTML=metric(d);
+  $('#relationship').textContent=hidden?(up?'已经走过':'纪念日'):(up?'在一起':'相爱两周年');
+  $('#job').textContent=hidden?'截止日':'提案交付';
+  $('#trip').textContent=hidden?'倒计时':'去看海';
+  const when=new Date(Date.UTC(2027,9,18));
+  $('#when').textContent=hidden?'':when.toISOString().slice(5,10).replace('-','.')+'  '+when.toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}).toUpperCase();
+  $('output').textContent=d?'D−'+d:'D 0';
+  range.setAttribute('aria-valuetext',d?'还剩 '+d+' 天':'今天');
+  if(painting)Develop.paint($('canvas'),painting,p,d===0?1:0);
+  const pinned=d<=1||hidden;
+  if(pinned){stopCycle();$('.medium').classList.remove('flipped')}
+  flip.disabled=pinned;
+  $('#cycle').disabled=pinned;
+  const showing=$('.medium').classList.contains('flipped');
+  $('.word').setAttribute('aria-hidden',String(!showing));
+  const note=hidden?'隐私预览隐藏照片和具体标题。':d<=1?'D−1 与 D0 固定事件面，暂停日签轮换。':up?'正计时合照始终清晰，工作示例保持不变。':showing?'今日插画与诗句只占左半幅，右侧事件和数字保持固定。':'D365 合照也清楚可辨，只有边缘轻柔覆膜。';
+  $('.note').textContent=note+(cycleTimer?' 早晚轮换为每 3 秒切换的网页演示，不代表系统实际刷新时间。':' 早晚轮换需主动开启，仅作网页演示。');
+}
+function stopCycle(){clearInterval(cycleTimer);cycleTimer=0;$('#cycle').setAttribute('aria-pressed','false');$('#cycle').textContent='早晚轮换'}
+$('#cycle').onclick=()=>{
+  if(cycleTimer){stopCycle();render();return}
+  $('#cycle').setAttribute('aria-pressed','true');$('#cycle').textContent='停止轮换';
+  cycleTimer=setInterval(()=>{$('.medium').classList.toggle('flipped');render()},3000);render();
+};
+function stop(){cancelAnimationFrame(anim);running=false;$('#run').textContent='播放显影'}
+function playback(){
+ if(running){stop();return}
+ stopCycle();$('.medium').classList.remove('flipped');
+ running=true;$('#run').textContent='暂停';
+ const start=performance.now();
+ const step=matchMedia('(prefers-reduced-motion:reduce)').matches?2000:60;
+ let last=-3000;
+ function frame(now){
+   const ms=now-start;
+   if(ms-last>=step||ms>=8500){
+     range.value=Math.round(365*Math.min(1,ms/8500));render();last=ms;
+   }
+   if(ms>=8500)stop();else anim=requestAnimationFrame(frame);
+ }
+ anim=requestAnimationFrame(frame);
+}
+$('#run').onclick=playback;range.oninput=()=>{stop();render()};range.onpointerdown=stop;
+flip.onclick=()=>{$('.medium').classList.toggle('flipped');render()};
+for(const b of document.querySelectorAll('nav button,.choices button')){
+ b.onclick=()=>{
+  b.parentNode.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  if(b.dataset.look)document.body.dataset.look=b.dataset.look;
+  else kind=b.dataset.count;
+  render();
+ };
+}
+const picker=$('input[type=file]');
+$('#change').onclick=()=>{stop();picker.click()};
+picker.onchange=async()=>{
+ const f=picker.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);img.src=url;
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error();
+  await img.decode();
+  $('.photo img').src=url;$('.photo img').alt='自选照片';$('.photo img').style.objectPosition='center';
+  if(photoURL)URL.revokeObjectURL(photoURL);photoURL=url;
+  render();
+ }catch{URL.revokeObjectURL(url);$('.note').textContent='请使用可读取的 JPG、PNG 或 WebP 图片。'}
+ picker.value='';
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();stopCycle()}});
+render();
+</script>
+</body>
+</html>

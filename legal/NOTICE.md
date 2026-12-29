@@ -1,0 +1,12 @@
+# Sources and credits
+
+The [MIT license](../LICENSE) covers the original software. Keep third-party notices with redistributions. No rights to a contributor's name or endorsement are implied.
+
+- The two watercolor sets and icon were made for the project with OpenAI image generation. The original art, editorial copy and translations contributed by this project may be included, adapted and redistributed in this project and its forks with credit to FrameDate. Their inclusion does not give anyone exclusive rights in the name or mascot. See the [art guide](../docs/xiaomao.md) and [prompts](../docs/art-prompts.md).
+- The two Monet reproductions and typeface are documented in [media credits](../prototype/media/NOTICE.md). Keep the [font license](../prototype/media/OFL.txt).
+- [Chinese Poetry](https://github.com/chinese-poetry/chinese-poetry) supplies the selected Tang anthology matches. See its [license](chinese-poetry.txt). [World texts](../docs/world-sources.md) link to the editions used. Texts and their translations are credited separately in the records.
+- [Holiday CN](https://github.com/NateScarlet/holiday-cn) ([license](holiday-cn.txt)) supplies mainland schedules. Check the government references embedded in the two snapshots. [lunar-javascript](https://github.com/6tail/lunar-javascript) ([license](lunar-javascript.txt)) supplies terms and traditional calendar calculations.
+- The [England and Wales feed](https://www.gov.uk/bank-holidays.json) contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). U.S. observed federal dates follow [OPM](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/).
+- The other calendar rules are generated with [Holidays](https://github.com/vacanza/holidays) ([license](holidays.txt)) and [IANA time zone data](https://www.iana.org/time-zones) via [tzdata](tzdata.txt) ([Apache license](tzdata-apache.txt)). Local, regional, observed and provisional dates can change.
+- Weather data by [Open-Meteo.com](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The optional preview turns forecast codes into daily illustration tags. Check [API terms](https://open-meteo.com/en/terms) before distribution or commercial use.
+- Gradle wrapper files are from [Gradle 8.11.1](https://github.com/gradle/gradle/tree/v8.11.1) under its [license](gradle.txt). Build tools are separate from the native runtime.

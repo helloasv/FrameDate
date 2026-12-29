@@ -1,0 +1,109 @@
+import Foundation
+import UIKit
+import ImageIO
+
+struct CalendarFact: Codable { let name: String; let kind: String; let tag: String }
+struct DailyCard: Codable, Identifiable {
+    let id: String
+    let tag: String
+    let art: Int
+    let zh: String
+    let en: String
+    let by: String
+    let layout: String
+    let seal: String
+    var original: String? = nil
+    var lang: String? = nil
+    var aside: String? = nil
+    var source: String? = nil
+    var distinctOriginal: String? {
+        guard let value = original?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty,
+              value != zh.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        return value
+    }
+    var originalIsRTL: Bool { ["ar", "fa", "he", "ur", "ps"].contains((lang ?? "").split(separator: "-").first.map(String.init) ?? "") }
+    func text(_ language: String) -> String { language == "en" ? en : zh }
+}
+struct Catalog: Codable {
+    let version: Int
+    let days: [String: [String: CalendarFact]]
+    let cards: [DailyCard]
+    let picks: [String: String]
+    var zones: [String: String]? = nil
+    static func validated(_ data: Data) throws -> Catalog {
+        guard data.count <= 1_048_576 else { throw StorageError.invalid }
+        let value = try JSONDecoder().decode(Catalog.self, from: data)
+        guard value.version == 1, !value.cards.isEmpty,
+              Set(value.cards.map(\.id)).count == value.cards.count,
+              value.cards.contains(where: { $0.tag == "everyday" }),
+              value.cards.allSatisfy({ (0...7).contains($0.art) && ["vertical", "bottom", "sky"].contains($0.layout) && !$0.zh.isEmpty && !$0.en.isEmpty && !$0.by.isEmpty }) else { throw StorageError.invalid }
+        for region in value.days.keys {
+            guard Preferences.validRegion(region), region != "auto", region != "none" else { throw StorageError.invalid }
+            for (date, fact) in value.days[region] ?? [:] {
+                _ = try CivilDay(date)
+                guard !fact.name.isEmpty, ["holiday", "workday", "festival", "exam", "term"].contains(fact.kind) else { throw StorageError.invalid }
+            }
+        }
+        if let zones = value.zones { guard zones.values.allSatisfy({ $0.utf8.count == 2 && Preferences.validRegion($0) }) else { throw StorageError.invalid } }
+        for (date, id) in value.picks {
+            _ = try CivilDay(date)
+            guard value.cards.contains(where: { $0.id == id }) else { throw StorageError.invalid }
+        }
+        return value
+    }
+    static var cacheURL: URL? { try? LocalFiles.url().deletingLastPathComponent().appendingPathComponent("catalog.json") }
+    static func load() -> Catalog {
+        if let url = cacheURL, let bytes = try? Data(contentsOf: url), let value = try? validated(bytes) { return value }
+        if let url = Bundle.main.url(forResource: "catalog", withExtension: "json"), let bytes = try? Data(contentsOf: url), let value = try? validated(bytes) { return value }
+        return Catalog(version: 1, days: [:], cards: [DailyCard(id: "fallback", tag: "everyday", art: 0, zh: "行到水穷处，\n坐看云起时。", en: "Where the water ends,\nI sit and watch clouds rise.", by: "王维 ·《终南别业》/ 日帧译", layout: "vertical", seal: "看云")], picks: [:])
+    }
+    func fact(day: CivilDay, region: String) -> CalendarFact? { days[region]?[day.text] }
+    func region(for preferences: Preferences, deviceRegion: String? = Locale.current.region?.identifier) -> String? {
+        if preferences.region == "none" { return nil }
+        if preferences.region != "auto" { return preferences.region }
+        if let code = zones?[preferences.zone.identifier] { return code }
+        return preferences.timeZone == "device" ? deviceRegion : nil
+    }
+    func fact(day: CivilDay, preferences: Preferences) -> CalendarFact? {
+        guard let region = region(for: preferences) else { return nil }
+        return fact(day: day, region: region)
+    }
+    static func regionName(_ code: String) -> String {
+        if code == "GB" { return "英格兰与威尔士" }
+        if code == "US" { return "美国联邦" }
+        return Locale.current.localizedString(forRegionCode: code) ?? code
+    }
+    func choose(day: CivilDay, archive: Archive) -> DailyCard {
+        let p = archive.preferences
+        var tags: [String] = []
+        if let fact = fact(day: day, preferences: p) { tags.append(fact.tag) }
+        if archive.events.contains(where: { (try? $0.describe(today: day).days) == 0 }) { tags.append("anniversary") }
+        if let tomorrow = try? day.adding(1), fact(day: tomorrow, preferences: p)?.kind == "exam" { tags.append("exam-eve") }
+        if let intention = archive.intention, intention.date == day.text { tags.append(intention.tag) }
+        else if !p.mood.isEmpty { tags.append(p.mood) }
+        if !p.weather.isEmpty { tags.append(p.weather) }
+        else if let weather = archive.weatherForecast?.tags[day.text] { tags.append(weather) }
+        for tag in tags {
+            let options = cards.filter { $0.tag == tag }
+            if !options.isEmpty { return options[index(day: day, count: options.count)] }
+        }
+        if let id = picks[day.text], let card = cards.first(where: { $0.id == id }) { return card }
+        let options = cards.filter { $0.tag == "everyday" }
+        return options[index(day: day, count: options.count)]
+    }
+    private func index(day: CivilDay, count: Int) -> Int {
+        let epoch = try! CivilDay("1970-01-01")
+        let value = epoch.distance(to: day)
+        return ((value % count) + count) % count
+    }
+}
+
+enum Artwork {
+    static func image(_ index: Int) -> UIImage? {
+        guard (0...7).contains(index), let url = Bundle.main.url(forResource: index < 4 ? "poetry" : "season", withExtension: "webp"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil), let full = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        let tile = index % 4
+        let rect = CGRect(x: CGFloat((tile % 2) * full.width / 2), y: CGFloat((tile / 2) * full.height / 2), width: CGFloat(full.width / 2), height: CGFloat(full.height / 2))
+        return full.cropping(to: rect).map { UIImage(cgImage: $0) }
+    }
+}

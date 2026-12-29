@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小毛 · 日签创作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1200px;padding:3vh 5vw 6vh;color:#21211d;background:#f7f6f1;font:15px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1,h2,blockquote{font-family:"Songti SC",SimSun,serif}h1{font-size:26px;letter-spacing:.04em;margin:0}
+header,.tools,.meta,.split{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:28px;padding:10px 0 20px;border-bottom:1px solid #c8c6bc}header span{color:#a93827}
+.meta,small,footer{font-size:13px;color:#716e66}
+main{display:grid;grid-template-columns:minmax(280px,.95fr) minmax(335px,1fr);gap:6%}
+section{min-width:0}aside{align-self:start;position:sticky;top:24px}
+button,input,select,textarea{color:inherit;font:inherit;border:1px solid #d4d1c6;border-radius:9px;background:#fffefa}
+button,select{cursor:pointer}select,textarea,input{display:block;width:100%;padding:9px 12px;margin-top:5px;resize:vertical}
+button,a{white-space:nowrap}button{padding:9px 18px;background:#252621;color:white;border:0}
+button+button{background:#ece9df;color:#39332c}a{color:inherit;text-underline-offset:4px}
+label{display:block;font-size:13px;font-weight:600}label input,label textarea,select{font-size:15px;font-weight:400;line-height:1.6}
+form{display:grid;gap:13px}.split>label{flex:1;min-width:145px}
+.sheet{background:white;padding:8%;box-shadow:0 1px 3px #4b44360a,0 14px 34px #4b443611;border-radius:4px}
+.sheet b{font:17px Georgia;color:#9d3929}.sheet img{display:block;width:100%;margin:15px auto 10px}
+blockquote{font-size:clamp(19px,1.9vw,26px);line-height:1.55;font-weight:600;text-align:center;margin:28px 0 10px;white-space:pre-line;overflow-wrap:anywhere}
+figcaption{text-align:center;color:#636359;font:14px/1.55 "Songti SC",SimSun,serif}
+#aside{font:17px/1.7 "Kaiti SC",KaiTi,serif;text-align:center;margin:24px 0 8px;overflow-wrap:anywhere}
+h2{margin:0 0 14px;font-size:20px}details{margin:10px 0 4px}summary{cursor:pointer}
+#result{font-size:13px;background:#fefdfb}#status{font-size:13px;color:#a93827;min-height:20px}footer{padding-top:19px}
+@media(max-width:800px){body{padding:16px 5%}main{grid-template-columns:1fr;gap:22px}aside{position:static}.sheet{padding:5%}.sheet img{max-width:390px}blockquote{margin-top:14px}header{margin-bottom:14px}}
+</style>
+<header><h1><span>日帧</span>　小毛日签创作台</h1><div class="meta">水彩母版　/　01　 <a id="artlink" download="小毛-水彩参考.webp">保存画风参考</a></div></header>
+<main><aside><div class="sheet">
+<div class="meta"><b>FRAME DATE</b>固定角色与笔触</div>
+<img alt="小毛在溪边、鸟笼、屋顶和纸船的四联水彩母版" src="STORIES_URL">
+<figcaption>黑猫　·　红领巾　·　水彩留白</figcaption>
+<blockquote></blockquote><figcaption id="by"></figcaption><p id="aside"></p></div>
+<footer>上方四幅是固定画风参考。右侧文案用于下一张图的创作单。工具离线使用，只生成文字提示词。关闭页面前可保存创作单。</footer>
+</aside><section><h2>想把哪一句话画出来？</h2>
+<form><label>选择写法<select id="preset"><option>古诗　／　王维 · 看云</option><option>译诗　／　狄金森 · 敞开</option><option>宋词　／　苏轼 · 想念</option><option>白话　／　日帧 · 慢行</option><option>新提案　／　给你留了灯</option><option>新提案　／　留白</option></select></label>
+<label>正文<textarea id="verse" rows="2" required></textarea></label>
+<div class="split"><label>作者与出处<input id="credit" required></label><label>情绪<input id="feeling" required></label></div>
+<label>小毛在做什么<input id="action" required></label>
+<label>再看一眼，能发现什么<textarea rows="2" id="detail" required></textarea></label>
+<label>小毛的旁白<input id="line" required></label>
+<details><summary>查看完整提示词</summary><textarea id="result" rows="12" readonly></textarea></details>
+<div class="tools"><button type="button" id="copy">复制生图提示词</button><button type="submit">保存创作单</button></div>
+<div id="status" role="status"></div></form>
+</section></main>
+<script>/*DAILY*/</script>
+<script>
+const template=/*PROMPT*/;
+const $=s=>document.querySelector(s);
+const presets=Daybook.cards.map((c,i)=>[c.lines.join('\n'),c.by+' '+c.source,['自在','信任','想念','耐心'][i],['在溪流尽头的岩石上坐下，抬头看山','踮脚打开树下的大鸟笼','远隔两座屋顶，小毛和小狗同时抬头','在纸船上划了一会儿，回头望向岸边'][i],['青山后升起的云，轮廓恰好是一头跃起的鲸。','小金鸟飞出了笼子，却自愿停在小毛的头顶。','它们看不见彼此，眼里却映着同一轮浅金色的满月。','水面清浅，出发时那棵大树已经小到只剩一笔。'][i],c.aside]);
+presets.push(['我给你留了灯，\n回来不用着急。','日帧 · 原创','安心','把亮着的一盏小灯往窗边挪','细雨里，灯的倒影在巷子里铺了一条金色的回家路。','灯是给你看的，门我也留着呢。'],['空出来的地方，\n才装得下一场雨。','日帧 · 原创','释然','把一只空碗摆到檐下，轻轻歪着头','雨停了，碗里的水面盛着一轮月亮。','我收下了整晚的月光。']);
+$('#artlink').href=$('img').src;
+const inputs=['verse','credit','feeling','action','detail','line'].map(s=>$('#'+s));
+function update(){
+ const values=inputs.map(x=>x.value.trim()),obj=Object.fromEntries(['verse','credit','feeling','action','detail','aside'].map((k,i)=>[k,values[i]]));
+ $('blockquote').textContent=obj.verse;$('#by').textContent=obj.credit;$('#aside').textContent='小毛　'+obj.aside;
+ $('#result').value=template.replace(/\{\{(\w+)\}\}/g,(_,key)=>obj[key]);
+ $('#status').textContent='';
+}
+function fill(){inputs.forEach((el,i)=>el.value=presets[$('#preset').selectedIndex][i]);update()}
+$('#preset').onchange=fill;$('form').oninput=update;fill();
+$('#copy').onclick=async()=>{
+ if(!$('form').reportValidity())return;
+ try{await navigator.clipboard.writeText($('#result').value);$('#status').textContent='已复制。生图时请同时附上水彩参考。'}
+ catch{$('details').open=true;$('#result').select();$('#status').textContent='已选中提示词。请使用系统复制命令。'}
+};
+$('form').onsubmit=e=>{
+ e.preventDefault();const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([$('#result').value],{type:'text/plain;charset=utf-8'}));a.download='小毛日签-'+$('#feeling').value+'.txt';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('#status').textContent='已生成创作单，包含正文与画面提示词。';
+};
+</script></html>

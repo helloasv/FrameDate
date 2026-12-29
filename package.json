@@ -1,0 +1,19 @@
+{
+  "name": "framedate",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Local-first event countdown and illustrated daily calendar",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/dates.test.cjs tests/catalog.test.cjs",
+    "catalog": "node tools/catalog.cjs",
+    "sync": "node tools/import.cjs",
+    "preview": "node prototype/build.cjs && node prototype/build-widgets.cjs && node prototype/build-studio.cjs && node tools/preview.cjs"
+  },
+  "dependencies": {
+    "lunar-javascript": "1.8.2"
+  }
+}

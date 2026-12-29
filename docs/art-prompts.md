@@ -1,0 +1,22 @@
+# 小毛的节日插画与图标
+
+两次绘制均通过内置 imagegen 完成。以[小毛水彩母版](../prototype/media/poetry.png)锁定墨色、领巾和身体比例，画面保留排字的空间。诗文、署名和朱印在客户端绘制。继续创作时先读[单幅模板](xiaomao-template.txt)。
+
+## [节日四联画](../shared/season.webp)
+
+```text
+Create a NEW seasonal companion plate for this exact illustrated calendar series, using the supplied illustration as precise character, composition scale and watercolor technique reference. One landscape aspect ratio 3:2 sheet, exactly 2 columns x 2 rows of FOUR independent landscape vignettes on continuous PURE WHITE PAPER. Each scene entirely separate in its own quadrant (at 25/25%, 75/25%, 25/75%, 75/75%). NO graphic layout, NO borders, NO grid lines, NO lettering, NO Chinese writing, no signatures. It is an artwork layer to which I add live typeset poetry, each quadrant needs negative space especially its LEFT upper side and bottom. All subjects and washes must fade to white before the midpoint gutters and all margins. Avoid repeated backgrounds. Painterly contemporary Chinese literary almanac. Keep the SAME tiny ink-black cat Xiaomao, thin pointed ears, small head, long curved thin tail, a narrow vermilion trailing neck scarf, minimal white dot eyes as in the reference. Tender sparing hand ink drawing, airy transparent watercolor blooms and brushy edges on white paper, keep large areas of silence. Expressive silhouettes amid delicate miniature landscapes, delight at second glance. No digital sticker art.
+TOP LEFT: Lunar New Year reunion, a warmly glowing red round hanging Chinese lantern high on the right under a sweep of old Chinese tiled roof. Snow on the branches of a plum tree with just a few pink blossoms. Tiny black scarfed cat seen on the lower-right doorstep looking down the path, a set of tiny wet footprints approaching the warmly lit door. Keep the far left very airy to overlay a vertical poem later.
+TOP RIGHT: New Year's first sunrise: a little black cat with a red scarf and a tiny sandy dog sitting next to each other on a blue-green headland on the lower RIGHT looking out over water at a beautiful pale coral and ochre sun rising over misty distant islands, a long gold path of light over the sea, two small gulls. White sky to the left.
+BOTTOM LEFT: Rain and the beginning of spring: the little black cat on the RIGHT holding up one pale ochre paper umbrella over a very small green seedling. Blue-grey rippling little puddles reflecting a hint of clearing sky, a few drops. The cat's tail gets wet. Repeat cat from reference. Empty white on the left.
+BOTTOM RIGHT: Exam morning: a slightly windswept path to an open old school courtyard with a small round moon gate on the far right, fresh green canopy overhead. The little black cat with a red scarf and small ochre satchel walking confidently toward it, holding a long pencil like a walking staff, a single bird flying out of the gateway. Leave air on left.
+No symbols, no characters other than above, no numbers, no typographic elements of any kind. All four scenes of the same scale.
+```
+
+左上到右下依次为灯笼、日出、春雨、考试。应用按序号 4 至 7 取景。
+
+## [应用图标](../ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png)
+
+```text
+Design ONE final 1:1 square full-bleed opaque mobile app icon original artwork for a calm literary calendar named 日帧. The attached watercolor picture book plate is ONLY the reference for its recurring little black cat with the thin vermilion neck scarf. In this one icon a single iconic ink-black cat with pointy little ears in perfect seated profile looking up to the left, triangular little face with one tiny ivory glint of eye, pear-shaped body, gently curved black tail, with a narrow bright vermilion scarf fluttering toward the right. One small flat warm orange-red round sun in the upper left is the only other motif. The cat is large inside the app square, centered a little below center, with a strong graceful bold silhouette in rich black hand-painted sumi ink with very subtle soft dry-brush edge on a continuous warm ivory paper field. A short warm soft grey horizontal ink stroke suggested at its feet, softly disappearing. Iconic, minimal and exceptionally readable as a tiny 48px symbol, Japanese stationery sensibility. All illustration centered and tucked inside the central 70% width and 69% height for app icon mask safety, intentional clear margin, no text, no numbers, no enclosing rounded square, no frame, no mock-up, no divider, no panel or artboard outside, no cutaway, no scenery. Pure square image entirely filled with opaque warm ivory edge to edge.
+```

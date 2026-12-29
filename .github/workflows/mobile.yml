@@ -1,0 +1,75 @@
+name: Mobile and catalog
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: node tools/catalog.cjs --check
+      - run: npm run preview
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Verify wrapper and platform
+        run: |
+          echo "2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then sdkmanager "platforms;android-36"; fi
+      - run: ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease
+      - name: Check packaged calendar
+        run: |
+          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/catalog.json | cmp - ../shared/catalog.json
+          sha256sum app/build/outputs/apk/debug/*.apk app/build/outputs/bundle/release/*.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-preview
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          retention-days: 7
+          if-no-files-found: error
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode and generate project
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          test -d "$XCODE/Contents/Developer"
+          export DEVELOPER_DIR="$XCODE/Contents/Developer"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build app, extension and tests
+        run: xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath "$RUNNER_TEMP/FD" CODE_SIGNING_ALLOWED=NO build-for-testing
+      - name: Run unit tests on iPhone simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in reversed(list(json.load(sys.stdin)["devices"].items())) if "iOS-" in k for d in v if d["name"].startswith("iPhone")))')
+          xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphonesimulator -destination "platform=iOS Simulator,id=$DEVICE" -configuration Debug -derivedDataPath "$RUNNER_TEMP/FD" CODE_SIGNING_ALLOWED=NO test-without-building
