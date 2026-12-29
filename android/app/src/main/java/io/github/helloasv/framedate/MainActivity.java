@@ -972,9 +972,7 @@ public class MainActivity extends Activity {
     }
 
     Typeface verseFace() {
-      if (en) return handwriting("DayLatin");
-      int artwork = card.optInt("art");
-      return handwriting(artwork == 0 || artwork == 2 ? "DayInk" : "DayNote");
+      return handwriting(en ? "DayLatin" : "DayNote");
     }
 
     final JSONObject card;
@@ -994,7 +992,7 @@ public class MainActivity extends Activity {
       this.reading = reading;
       card = content;
       day = date;
-      ink = reading && !en && validInk(content) ? content.optJSONObject("ink") : null;
+      ink = !en && validInk(content) ? content.optJSONObject("ink") : null;
       art = catalog.art(content.optInt("art"));
       setContentDescription(
           normalize(content.optString(en ? "en" : "zh"))
@@ -1004,7 +1002,7 @@ public class MainActivity extends Activity {
               + content.optString("aside")
               + " "
               + normalize(content.optString("original")));
-      if (reading)
+      if (reading || ink != null)
         setContentDescription(
             day
                 + " "
@@ -1159,7 +1157,7 @@ public class MainActivity extends Activity {
         columns[0] = Arrays.copyOfRange(all, 0, midpoint);
         columns[1] = Arrays.copyOfRange(all, midpoint, all.length);
       }
-      paint.setTypeface(handwriting("DayInk"));
+      paint.setTypeface(verseFace());
       int rows = Math.max(1, Math.max(columns[0].length, columns[1].length));
       float size = Math.min(19, 156f / rows / 1.18f);
       paint.setTextSize(size);
@@ -1203,6 +1201,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDraw(Canvas canvas) {
       super.onDraw(canvas);
+      if (ink != null) {
+        drawInk(canvas);
+        return;
+      }
       if (reading) {
         drawReading(canvas);
         return;
@@ -1316,10 +1318,6 @@ public class MainActivity extends Activity {
     }
 
     void drawReading(Canvas canvas) {
-      if (ink != null) {
-        drawInk(canvas);
-        return;
-      }
       float scale = Math.min(getWidth() / 340f, getHeight() / 490f);
       canvas.save();
       canvas.translate((getWidth() - 340 * scale) / 2, 0);
@@ -1378,12 +1376,19 @@ public class MainActivity extends Activity {
     void drawInk(Canvas canvas) {
       float scale = Math.min(getWidth() / 1000f, getHeight() / 1540f);
       canvas.save();
-      canvas.translate((getWidth() - 1000 * scale) / 2, 0);
+      canvas.translate((getWidth() - 1000 * scale) / 2, (getHeight() - 1540 * scale) / 2);
       canvas.scale(scale, scale);
       canvas.clipRect(0, 0, 1000, 1540);
       paint.setShader(null);
       paint.setColorFilter(null);
       paint.setStyle(Paint.Style.FILL);
+      if (!reading) {
+        // The empty home page has grey paper behind the same warm daily sheet.
+        Path sheet = new Path();
+        sheet.addRoundRect(0, 0, 1000, 1540, 22, 22, Path.Direction.CW);
+        canvas.clipPath(sheet);
+        canvas.drawColor(0xfffffdf9);
+      }
       JSONArray picture = ink.optJSONArray("art");
       float center = (float) picture.optDouble(0), top = (float) picture.optDouble(1);
       float width = (float) picture.optDouble(2);
