@@ -1,12 +1,12 @@
 # 日帧 FrameDate 商店发布手册
 
-源码与官方规则核对日期为 2026-12-29。当前 iOS 源码候选为 **1.0.0 (2)**（`e2327eb`），Android 保持 **0.1.0 (1)**。本文提供执行清单，不表示已经签名、安装、上传或上架。项目入口为 [helloasv/FrameDate](https://github.com/helloasv/FrameDate)。网页原型、原生源码、设备安装、商店发行应分别记录证据。
+源码与官方规则核对日期为 2026-12-29。当前 iOS 源码候选为 **1.0.0 (2)**（`808f9a6`），Android 保持 **0.1.0 (1)**。本文提供执行清单，不表示已经签名、安装、上传或上架。项目入口为 [helloasv/FrameDate](https://github.com/helloasv/FrameDate)。网页原型、原生源码、设备安装、商店发行应分别记录证据。
 
 ## 当前放行状态
 
 尚未开通 Apple Developer Program，运营主体待确定；未核实签名 Team、证书或描述文件，暂无有效签名 IPA、TestFlight 或上架版本。日帧使用自有服务器托管 `date.thelinkfx.com`，拟用隐私 `https://date.thelinkfx.com/privacy/` 与公开支持 `https://date.thelinkfx.com/support/`。网站文件已在服务器回环地址按 SHA-256 验证。DNS、TLS 和公网移动访问仍待验证。v1 无账号，不建设登录 UI 或同步后端。未来可选同步见[架构预留](account-sync.md)。
 
-`e2327eb` 的源码变化含无纸面背景小组件、共享水彩裁切、照片边缘揭晓与主动预览、首页/详情/日签细化、应用内隐私支持和天气逐次确认、随包隐私清单及离线归档校验工具。[Xcode 26.6 构建记录](https://github.com/helloasv/FrameDate/actions/runs/52476407818)已通过模拟器测试及主应用、组件的未签名设备版编译与隐私清单格式检查。[归档脚本测试](https://github.com/helloasv/FrameDate/actions/runs/52477757512)独立验证隔离目录包含工程需要的日期样例。按[iOS 说明](../ios/README.md)重跑原生验证，再按[本机签名归档手册](ios-archive.md)执行；无会员或签名材料即停在签名前，不上传。
+本版变化包含无纸面背景小组件、共享水彩裁切、照片边缘揭晓与主动预览、首页/详情/日签细化、应用内隐私支持和天气逐次确认、随包隐私清单及离线归档校验工具。[Xcode 26.6 构建记录](https://github.com/helloasv/FrameDate/actions/runs/52482241108)已通过模拟器测试及主应用、组件的未签名设备版编译与隐私清单格式检查。[归档脚本测试](https://github.com/helloasv/FrameDate/actions/runs/52477757512)独立验证隔离目录包含工程需要的日期样例。按[iOS 说明](../ios/README.md)重跑原生验证，再按[本机签名归档手册](ios-archive.md)执行；无会员或签名材料即停在签名前，不上传。
 
 ## 固定身份与构建
 

@@ -1,6 +1,6 @@
 # 日帧 iOS 原生应用
 
-SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`e2327eb`）；Android 仍为 0.1.0 (1)。[本次 Xcode 26.6 检查](https://github.com/helloasv/FrameDate/actions/runs/52476407818/job/162340193371) 已通过模拟器 XCTest 和主应用、组件的未签名设备版 Release 编译。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
+SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。当前 iOS 源码版本为 **1.0.0 (2)**（`808f9a6`）。Android 仍为 0.1.0 (1)。[本次 Xcode 26.6 检查](https://github.com/helloasv/FrameDate/actions/runs/52482241108/job/162359520221) 已通过模拟器 XCTest 和主应用、组件的未签名设备版 Release 编译。当前未开通 Apple Developer Program，未核实 Team、证书与描述文件；没有有效签名 IPA、真机安装、TestFlight 或商店发行。
 
 在 Mac 安装完整 Xcode 并完成首次启动，安装 XcodeGen（例如 `brew install xcodegen`）。在仓库根目录运行：
 
@@ -24,7 +24,7 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 ### 1.0.0 (2) 候选变化与交付边界
 
-`e2327eb` 加入共享照片揭晓：D365 中央可辨表情，轻磨砂仅限边缘，D0 与过去日期全清晰。应用进入和日期变化时有轻过渡，详情可主动预览 D365→D0；遵守减少动态效果，WidgetKit 为当前日期的静态呈现。首页、详情与日签排版已调整，小组件移除纸面背景并复用共享水彩裁切；隐私和工作事件规则保留。
+`e2327eb` 加入共享照片揭晓：D365 中央可辨表情，轻磨砂仅限边缘，D0 与过去日期全清晰。应用进入和日期变化时有轻过渡，详情可主动预览 D365→D0。`808f9a6` 使用预览时钟，先展示起点 0.65 秒，7 秒渐进，停留在当天 1.4 秒后回到真实日期。遵守减少动态效果，WidgetKit 为当前日期的静态呈现。首页、详情与日签排版已调整，小组件移除纸面背景并复用共享水彩裁切；隐私和工作事件规则保留。
 
 设置新增中英文隐私、支持、许可来源与离线字体声明，版本从 Info.plist 读取；天气每次请求前确认 IP 与城市坐标用途。应用和扩展均随包包含 `PrivacyInfo.xcprivacy`，不表示已完成商店隐私审核。CI 新增版本、隐私清单与正常设备 Release 检查，签名归档工具只做本机导出，见[签名归档手册](../docs/ios-archive.md)。这些源码与测试入口不能代替新版本的实际构建证据。
 

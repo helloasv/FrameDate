@@ -6,7 +6,7 @@
 
 **iOS 1.0.0 (2) 开发候选 · Android 0.1.0 (1) 源码预览**　支持 iOS 17+ 和 Android 8+。无需注册，尚无商店版本。
 
-在 iPhone 上，打开有照片的日子，点「预览一年显影」就能在 7 秒里看到从一年前到当天的变化。照片中央始终清楚。桌面组件按当天进度显示，水彩纸边会融入底色。
+在 iPhone 上，打开有照片的日子，点「预览一年显影」，从一年前到当天的显影过程用 7 秒播放，首尾各停留片刻。照片中央始终清楚。桌面组件按当天进度显示，水彩纸边会融入底色。
 
 <p><img src="site/assets/home.png" width="30%" alt="iPhone 首页"><img src="site/assets/daily.png" width="30%" alt="春节日签"><img src="site/assets/widget-preview.png" width="30%" alt="组件样式"></p>
 
