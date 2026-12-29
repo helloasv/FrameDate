@@ -17,6 +17,29 @@ enum PhotoRevealProgress {
     }
 }
 
+/// Width-normalized visual values shared by live, preview and compact rendering.
+struct PhotoRevealEffects {
+    let amount: Double
+    let subjectBlur: Double
+    let edgeBlur: Double
+    let saturation: Double
+    let contrast: Double
+    let veilOpacity: Double
+    let edgeOpacity: Double
+
+    init(progress: Double, width: Double) {
+        let boundedProgress = progress.isFinite ? min(1, max(0, progress)) : 1
+        let normalizedWidth = width.isNaN ? 0 : min(480, max(0, width))
+        amount = pow(1 - boundedProgress, 0.85)
+        subjectBlur = normalizedWidth * 0.0046 * amount
+        edgeBlur = normalizedWidth * 0.016 * amount
+        saturation = 1 - 0.34 * amount
+        contrast = 1 - 0.13 * amount
+        veilOpacity = 0.085 * amount
+        edgeOpacity = 0.56 * amount
+    }
+}
+
 /// A clipped, aspect-fill photo. Give this view a finite frame, as with any photo card.
 /// Increment `previewID` to play D365 → D0 once, then restore the actual day state.
 /// Compact WidgetKit rendering is always static; Reduce Motion skips animated previews.
@@ -93,7 +116,7 @@ struct RevealingPhoto: View {
             withAnimation(.easeInOut(duration: 0.65)) { displayedProgress = progress }
         } else {
             if !appeared {
-                // Only the edge frost settles on entry. Due/past photos start fully crisp.
+                // Focus settles gently on entry. Due/past photos start fully crisp.
                 setImmediately(progress < 1 ? max(0, progress - 0.12) : 1)
                 appeared = true
                 do { try await Task.sleep(for: .milliseconds(40)) } catch { return }
@@ -139,18 +162,30 @@ private struct PhotoRevealSurface: View, Animatable {
 
     var body: some View {
         let remaining = min(1, max(0, 1 - progress))
+        let effects = PhotoRevealEffects(progress: progress, width: Double(width))
         ZStack {
-            photo
-            photo
-                .blur(radius: 4.5, opaque: true)
-                .overlay(Color.white.opacity(0.085))
-                .mask {
-                    ZStack {
-                        edgeGradient(start: .top, end: .bottom)
-                        edgeGradient(start: .leading, end: .trailing)
+            if effects.amount == 0 {
+                // D0/past use the unfiltered original, with no blur or duplicate layer.
+                photo
+            } else {
+                photo
+                    .blur(radius: effects.subjectBlur, opaque: true)
+                    .saturation(effects.saturation)
+                    .contrast(effects.contrast)
+                    .overlay(Color.white.opacity(effects.veilOpacity))
+                photo
+                    .blur(radius: effects.edgeBlur, opaque: true)
+                    .saturation(effects.saturation)
+                    .contrast(effects.contrast)
+                    .overlay(Color.white.opacity(effects.veilOpacity))
+                    .mask {
+                        ZStack {
+                            edgeGradient(start: .top, end: .bottom)
+                            edgeGradient(start: .leading, end: .trailing)
+                        }
                     }
-                }
-                .opacity(0.51 * remaining)
+                    .opacity(effects.edgeOpacity)
+            }
             if previewing {
                 let count = Int((remaining * 365).rounded(.up))
                 Text(count == 0 ? "显影预览 · 当天" : "显影预览 · 还有 \(count) 天")
@@ -164,12 +199,12 @@ private struct PhotoRevealSurface: View, Animatable {
         .clipped()
     }
 
-    /// The middle 56% on both axes never receives a blur or white veil.
+    /// Feather extra edge softness to zero before the central subject area.
     private func edgeGradient(start: UnitPoint, end: UnitPoint) -> some View {
         LinearGradient(stops: [
             .init(color: .white, location: 0),
-            .init(color: .clear, location: 0.22),
-            .init(color: .clear, location: 0.78),
+            .init(color: .clear, location: 0.38),
+            .init(color: .clear, location: 0.62),
             .init(color: .white, location: 1)
         ], startPoint: start, endPoint: end)
     }

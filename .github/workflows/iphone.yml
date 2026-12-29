@@ -36,8 +36,7 @@ jobs:
           python3 ../.github/scripts/iphone-select.py
           ruby ../.github/scripts/iphone-project.rb
           bash ../.github/scripts/iphone-xcodegen.sh --spec capture.generated.json
-      - name: Start the simulator while compiling
-        run: xcrun simctl boot "$DEVICE" || xcrun simctl bootstatus "$DEVICE" -b
+      # Starting CoreSimulator during the compile caused heavy contention on Intel runners.
       - name: Build app and WidgetKit extension
         run: |
           xcodebuild -quiet -project FrameDate.xcodeproj -scheme FrameDate -sdk iphonesimulator -configuration Debug \
