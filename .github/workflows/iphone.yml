@@ -85,6 +85,21 @@ jobs:
           capture home
           capture daily -FrameDateDaily
           capture widget-preview -FrameDateWidgets
+          capture detail -FrameDateDetail
+          if [ "$FD_KIND" = standard ]; then
+            container=$(xcrun simctl get_app_container "$DEVICE" io.github.helloasv.FrameDate data)
+            xcrun simctl io "$DEVICE" recordVideo --codec=h264 "$RUNNER_TEMP/reveal.mp4" &
+            recorder=$!
+            sleep 4
+            touch "$container/tmp/start-reveal"
+            sleep 12
+            kill -INT "$recorder" || true
+            wait "$recorder" || true
+            if [ -s "$RUNNER_TEMP/reveal.mp4" ]; then
+              cp "$RUNNER_TEMP/reveal.mp4" results/native/reveal.mp4
+              (cd results/native && shasum -a 256 reveal.mp4 > VIDEO-SHA256)
+            fi
+          fi
           sips -g pixelWidth -g pixelHeight results/native/*.png
           (cd results/native && shasum -a 256 *.png > SHA256SUMS)
       - uses: actions/upload-artifact@v4

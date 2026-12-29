@@ -99,11 +99,32 @@ struct Catalog: Codable {
 }
 
 enum Artwork {
-    static func image(_ index: Int) -> UIImage? {
-        guard (0...7).contains(index), let url = Bundle.main.url(forResource: index < 4 ? "poetry" : "season", withExtension: "webp"),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil), let full = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+    private static let cache: NSCache<NSNumber, UIImage> = {
+        let images = NSCache<NSNumber, UIImage>()
+        images.countLimit = 4
+        images.totalCostLimit = 5 * 1024 * 1024
+        return images
+    }()
+
+    static func image(_ index: Int, compact: Bool = false) -> UIImage? {
+        guard (0...7).contains(index) else { return nil }
+        let key = NSNumber(value: index + (compact ? 8 : 0))
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let url = Bundle.main.url(forResource: index < 4 ? "poetry" : "season", withExtension: "webp"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: compact ? 1024 : 1536,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let full = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+            ?? CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         let tile = index % 4
-        let rect = CGRect(x: CGFloat((tile % 2) * full.width / 2), y: CGFloat((tile / 2) * full.height / 2), width: CGFloat(full.width / 2), height: CGFloat(full.height / 2))
-        return full.cropping(to: rect).map { UIImage(cgImage: $0) }
+        let width = full.width / 2, height = full.height / 2
+        let rect = CGRect(x: tile % 2 * width, y: tile / 2 * height, width: width, height: height)
+        guard let original = full.cropping(to: rect) else { return nil }
+        let result = WatercolorPaper.separate(original) ?? UIImage(cgImage: original)
+        cache.setObject(result, forKey: key, cost: width * height * 4)
+        return result
     }
 }

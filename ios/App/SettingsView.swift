@@ -20,6 +20,10 @@ struct SettingsView: View {
     @State private var refreshing = false
     @State private var weatherCity = "北京"
     @State private var loadingWeather = false
+    @State private var requestedWeatherCity: String?
+    @State private var confirmWeather = false
+    private var english: Bool { store.archive.preferences.language == "en" }
+    private func copy(_ zh: String, _ en: String) -> String { english ? en : zh }
     private func preference<T>(_ path: WritableKeyPath<Preferences, T>) -> Binding<T> {
         Binding(get: { store.archive.preferences[keyPath: path] }, set: { v in var p = store.archive.preferences; p[keyPath: path] = v; store.preferences(p) })
     }
@@ -51,33 +55,39 @@ struct SettingsView: View {
                 })) { Text("不指定").tag(""); Text("安静一点").tag("calm"); Text("更有精神").tag("energy") }
                 Text("手动选择仅用于本机日签搭配。明天的心愿只绑定到具体日期，不会长期覆盖心情。").font(.caption).foregroundStyle(.secondary)
                 Picker("可选天气城市", selection: $weatherCity) { ForEach(["北京", "上海", "伦敦", "纽约"], id: \.self) { Text($0) } }
-                Button(loadingWeather ? "获取中…" : "获取城市今明天气") { loadingWeather = true; Task { await store.refreshWeather(city: weatherCity); loadingWeather = false } }.disabled(loadingWeather)
+                Button(loadingWeather ? copy("获取中…", "Loading…") : copy("获取城市今明天气", "Get city forecast")) {
+                    requestedWeatherCity = weatherCity
+                    confirmWeather = true
+                }.disabled(loadingWeather)
                 if let forecast = store.archive.weatherForecast { Text("缓存城市：\(forecast.city)，日期：\(forecast.tags.keys.sorted().joined(separator: "、"))").font(.caption) }
-                Text("仅在你点击时向 Open-Meteo 发送所选城市坐标，对方可见网络 IP；不使用 GPS、不发送个人日期。仅匹配预报日期，手动选择优先。Weather data by Open-Meteo.com · CC BY 4.0 · 非商业预览。").font(.caption).foregroundStyle(.secondary)
+                Text(copy("每次请求前都会确认。Open-Meteo 可见网络 IP 和所选城市的固定坐标；不使用 GPS、不发送个人日期。预报仅匹配对应日期，手动选择优先。Weather data by Open-Meteo.com · CC BY 4.0。免费 API 限非商业使用。", "Each request requires confirmation. Open-Meteo receives your IP address and the selected city's fixed coordinates; no GPS or personal event dates are sent. Forecasts apply only to matching dates; manual weather takes priority. Weather data by Open-Meteo.com · CC BY 4.0. The free API is restricted to non-commercial use.")).font(.caption).foregroundStyle(.secondary)
             }
-            Section("隐私与提醒") {
-                Toggle("隐藏照片与具体标题", isOn: preference(\.privacy))
-                Toggle("中号小组件展示事件照片", isOn: Binding(get: { store.archive.preferences.widgetPhoto ?? false }, set: { v in var p = store.archive.preferences; p.widgetPhoto = v; store.preferences(p) }))
-                Button("请求通知许可并重排提醒") { Task { await store.synchronizeReminders(request: true) } }
+            Section(copy("隐私与提醒", "Privacy & reminders")) {
+                Toggle(copy("隐藏照片与具体标题", "Hide photos & specific titles"), isOn: preference(\.privacy))
+                Toggle(copy("中号小组件展示事件照片", "Show event photos in medium widget"), isOn: Binding(get: { store.archive.preferences.widgetPhoto ?? false }, set: { v in var p = store.archive.preferences; p.widgetPhoto = v; store.preferences(p) }))
+                Button(copy("请求通知许可并重排提醒", "Request notifications & reschedule")) { Task { await store.synchronizeReminders(request: true) } }
                 Text(store.reminderStatus).font(.caption).foregroundStyle(.secondary)
-                Text("小组件只读，系统决定刷新时机。每次打开应用会重新同步日历与提醒。").font(.caption).foregroundStyle(.secondary)
+                Text(copy("小组件只读，系统决定刷新时机。每次打开应用会重新同步日历与提醒。已投递通知和旧组件快照可能仍有旧内容。", "Widgets are read-only; the system controls refresh timing. Opening the app resynchronizes the calendar and reminders. Delivered notifications and older widget snapshots may retain previous content.")).font(.caption).foregroundStyle(.secondary)
             }
             Section("资料更新") {
                 Button(refreshing ? "更新中…" : "手动更新日历与日签") { refreshing = true; Task { await store.refreshCatalog(); refreshing = false } }.disabled(refreshing)
-                Text("从公开 GitHub 下载不超过 1 MB 的 JSON。仅更新文字与配对，不执行远程代码；失败保留有效缓存。离线也能使用随附内容。").font(.caption).foregroundStyle(.secondary)
+                Text(copy("点击才从 GitHub 下载不超过 1 MB 的公开 JSON。GitHub/CDN 可见 IP、请求路径与网络元数据；不发送事件、照片或心情。仅更新文字与配对，不执行远程代码；失败保留有效缓存。", "Only tapping Update downloads public JSON (up to 1 MB) from GitHub. GitHub/CDN can see your IP address, request path and network metadata; events, photos and moods are not sent. Updates contain text and pairings, not executable code. Failure preserves the valid cache.")).font(.caption).foregroundStyle(.secondary)
             }
-            Section("本地数据与恢复") {
-                Button("导出 JSON 备份") {
+            Section(copy("本地数据与恢复", "Local data & recovery")) {
+                Button(copy("导出 JSON 备份", "Export JSON backup")) {
                     do { document = BackupDocument(data: try store.exported()); exporting = true }
                     catch { store.message = error.localizedDescription }
                 }
-                Button("导入 JSON 备份") { importing = true }
-                Button("删除全部日子", role: .destructive) { deleting = true }
-                Text("无账号、广告或分析服务。照片包含在导出文件中，请妥善保管。数据可能随 Apple 系统备份迁移；导入会替换当前记录，自动保留导入前文件。").font(.caption).foregroundStyle(.secondary)
+                Button(copy("导入 JSON 备份", "Import JSON backup")) { importing = true }
+                Button(copy("删除全部日子", "Delete all events"), role: .destructive) { deleting = true }
+                Text(copy("无账号、广告或分析服务。导出包含照片且没有额外密码加密。数据可能随 Apple 系统备份迁移；导入会替换当前记录并保留导入前文件。删除全部日子保留偏好、心情、明日心愿、天气缓存和公共日签；外部备份须另行删除。", "No account, ads or analytics. Exports include photos without additional password encryption. Data may migrate through Apple system backups; import replaces records and retains a pre-import file. Delete all events retains preferences, moods, tomorrow's intention, weather cache and public daily cards. External backups require separate deletion.")).font(.caption).foregroundStyle(.secondary)
                 if store.blocked { Text("读取失败：已禁止自动写入，可先导出原文件。导入有效备份后恢复使用。").font(.caption).foregroundStyle(.red) }
             }
-            Section { Text("日帧 0.1.0 (1) · iOS 17+\n本地原生预览，尚未验证商店发行与真机通知。").font(.caption).foregroundStyle(.secondary) }
-        }.navigationTitle("设置")
+            Section(copy("关于日帧", "About FrameDate")) {
+                NavigationLink(copy("隐私、支持与来源", "Privacy, support & credits")) { PrivacyView() }
+                Text("FrameDate \(AppVersion.display) · iOS 17+").font(.caption).foregroundStyle(.secondary)
+            }
+        }.navigationTitle(copy("设置", "Settings"))
             .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "FrameDate-backup") { result in if case .failure(let error) = result { store.message = error.localizedDescription } }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 do {
@@ -86,7 +96,18 @@ struct SettingsView: View {
                     importBytes = bytes; confirmImport = true
                 } catch { store.message = error.localizedDescription }
             }
-            .confirmationDialog("替换当前所有日子与设置？", isPresented: $confirmImport) { Button("导入并替换", role: .destructive) { if let importBytes { store.imported(importBytes) }; importBytes = nil }; Button("取消", role: .cancel) { importBytes = nil } }
-            .confirmationDialog("删除所有日子、照片及应用内历史备份？请先导出需要保留的文件。", isPresented: $deleting) { Button("删除全部日子", role: .destructive) { store.eraseEvents() } }
+            .confirmationDialog(copy("替换当前所有日子与设置？", "Replace all current events and settings?"), isPresented: $confirmImport) { Button(copy("导入并替换", "Import & replace"), role: .destructive) { if let importBytes { store.imported(importBytes) }; importBytes = nil }; Button(copy("取消", "Cancel"), role: .cancel) { importBytes = nil } }
+            .confirmationDialog(copy("删除所有日子、照片及应用内历史备份？保留偏好、心情、明日心愿、天气与公共资料。外部备份须另行清理。请先导出需要保留的文件。", "Delete all events, photos and app history backups? Preferences, moods, tomorrow's intention, weather and public content remain. Clear external backups separately. Export anything you need first."), isPresented: $deleting, titleVisibility: .visible) { Button(copy("删除全部日子", "Delete all events"), role: .destructive) { store.eraseEvents() } }
+            .confirmationDialog(copy("向 Open-Meteo 请求天气？", "Request weather from Open-Meteo?"), isPresented: $confirmWeather, titleVisibility: .visible) {
+                Button(copy("同意并获取", "Agree & fetch")) {
+                    guard let city = requestedWeatherCity else { return }
+                    requestedWeatherCity = nil
+                    loadingWeather = true
+                    Task { await store.refreshWeather(city: city); loadingWeather = false }
+                }
+                Button(copy("取消", "Cancel"), role: .cancel) { requestedWeatherCity = nil }
+            } message: {
+                Text(copy("将发送所选城市（\(requestedWeatherCity ?? weatherCity)）的固定经纬度。Open-Meteo 可见你的网络 IP 并按其政策处理请求日志，服务可能在境外处理。不使用 GPS，不上传事件或照片。取消后仍可手动选择天气。", "The fixed latitude and longitude of \(requestedWeatherCity ?? weatherCity) will be sent. Open-Meteo can see your IP address and handles request logs under its policy; processing may occur abroad. No GPS, events or photos are sent. You can cancel and choose weather manually."))
+            }
     }
 }

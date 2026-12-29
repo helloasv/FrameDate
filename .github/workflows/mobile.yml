@@ -94,7 +94,7 @@ jobs:
     needs: catalog
     if: needs.catalog.outputs.check_ios == 'true'
     runs-on: ${{ inputs.apple_runner || 'macos-26-intel' }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
     defaults:
@@ -125,5 +125,8 @@ jobs:
             executable=$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")
             python3 ../.github/scripts/check-ios-release.py "$bundle/$executable"
             cmp "$bundle/catalog.json" ../shared/catalog.json
+            plutil -lint "$bundle/PrivacyInfo.xcprivacy"
+            test "$(plutil -extract CFBundleShortVersionString raw "$bundle/Info.plist")" = 1.0.0
+            test "$(plutil -extract CFBundleVersion raw "$bundle/Info.plist")" = 2
             shasum -a 256 "$bundle/$executable"
           done

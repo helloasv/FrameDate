@@ -83,6 +83,16 @@ struct FrameEvent: Codable, Identifiable, Equatable {
     }
 }
 
+extension FrameEvent {
+    /// Use the same deterministic cover for the app and for each widget midnight.
+    func precedes(_ other: FrameEvent, today: CivilDay) -> Bool {
+        if pinned != other.pinned { return pinned }
+        let x = abs((try? describe(today: today).days) ?? 0)
+        let y = abs((try? other.describe(today: today).days) ?? 0)
+        return x == y ? id.uuidString < other.id.uuidString : x < y
+    }
+}
+
 struct Preferences: Codable, Equatable {
     var timeZone = "device"
     var region = "auto"

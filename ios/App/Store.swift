@@ -42,13 +42,10 @@ import WidgetKit
         WidgetCenter.shared.reloadAllTimelines()
         Task { await synchronizeReminders(request: false) }
     }
-    var events: [FrameEvent] { archive.events.sorted { a, b in
-        if a.pinned != b.pinned { return a.pinned }
-        let x = (try? a.describe(today: today).days) ?? 0
-        let y = (try? b.describe(today: today).days) ?? 0
-        if abs(x) != abs(y) { return abs(x) < abs(y) }
-        return a.id.uuidString < b.id.uuidString
-    } }
+    var events: [FrameEvent] {
+        let current = today
+        return archive.events.sorted { $0.precedes($1, today: current) }
+    }
     func commit(_ value: Archive) {
         #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
         archive = value; return

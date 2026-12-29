@@ -3,36 +3,43 @@ import SwiftUI
 struct DailyView: View {
     @EnvironmentObject private var store: EventStore
     @State private var offset = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     var day: CivilDay { (try? store.today.adding(offset)) ?? store.today }
     var body: some View {
         let card = store.catalog.choose(day: day, archive: store.archive)
         ScrollView {
-            VStack(spacing: 25) {
-                VStack(alignment: .leading, spacing: 15) {
-                    HStack(alignment: .top) {
-                        Text("小毛日签").font(.system(.caption, design: .serif)).foregroundStyle(Color.ink.opacity(0.65))
-                        Spacer()
-                        VStack(alignment: .trailing) {
+            VStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(day.day)").font(.system(size: 62, weight: .light, design: .serif)).monospacedDigit()
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(day.date(in: store.archive.preferences.zone), format: .dateTime.month(.wide))
                                 .environment(\.locale, Locale(identifier: store.archive.preferences.language == "en" ? "en_US" : "zh_Hans_CN"))
                                 .font(.system(.caption, design: .serif))
-                            Text("\(day.day)").font(.system(size: 76, weight: .light, design: .serif))
-                            Text(day.text).font(.caption2.monospaced())
+                            Text(day.text).font(.caption.monospaced()).foregroundStyle(Color.ink.opacity(0.7))
                         }
-                    }
+                        Spacer()
+                    }.padding(.horizontal, 14)
                     Group {
                         if let image = Artwork.image(card.art) {
-                            Image(uiImage: image).resizable().aspectRatio(1.5, contentMode: .fit)
+                            WatercolorArt(image: image)
                         } else {
                             Color.white.aspectRatio(1.5, contentMode: .fit)
                         }
-                    }.overlay { WatercolorVerse(card: card, language: store.archive.preferences.language) }
+                    }.overlay { if !typeSize.isAccessibilitySize { WatercolorVerse(card: card, language: store.archive.preferences.language) } }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(card.text(store.archive.preferences.language))。\(card.by)。宜\(card.seal)。戴红领巾的小黑猫，小毛的水彩日签。")
+                        .accessibilityLabel(typeSize.isAccessibilitySize ? "戴红领巾的小黑猫，小毛的水彩日签。" : "\(card.text(store.archive.preferences.language))。宜\(card.seal)。戴红领巾的小黑猫，小毛的水彩日签。")
+                    if typeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(card.text(store.archive.preferences.language)).font(.custom(store.archive.preferences.language == "en" ? "DayLatin-Regular" : "DayInk-Regular", size: 30, relativeTo: .title)).lineSpacing(6)
+                            Text("宜 · \(card.seal)").font(.body).foregroundStyle(Color(red: 0.72, green: 0.19, blue: 0.14))
+                        }.padding(.horizontal, 14)
+                    }
+                    VStack(alignment: .leading, spacing: 15) {
                     if store.archive.preferences.language == "zh", let original = card.distinctOriginal {
                         VStack(alignment: .leading, spacing: 7) {
                             Text(card.lang.map { Locale.current.localizedString(forLanguageCode: $0) ?? $0 } ?? "原文")
-                                .font(.system(size: 10, weight: .medium)).tracking(2).foregroundStyle(Color(red: 0.72, green: 0.19, blue: 0.14))
+                                .font(.caption.weight(.medium)).tracking(1).foregroundStyle(Color(red: 0.65, green: 0.18, blue: 0.13))
                             Text(original).font(originalFont(card)).lineSpacing(6)
                                 .frame(maxWidth: .infinity, alignment: card.originalIsRTL ? .trailing : .leading)
                                 .environment(\.layoutDirection, card.originalIsRTL ? .rightToLeft : .leftToRight)
@@ -40,20 +47,21 @@ struct DailyView: View {
                             .background(Color(red: 0.99, green: 0.975, blue: 0.94), in: RoundedRectangle(cornerRadius: 3))
                             .overlay(alignment: .leading) { Rectangle().fill(Color(red: 0.72, green: 0.19, blue: 0.14).opacity(0.6)).frame(width: 2) }
                     }
-                    Text(card.by).font(.system(.caption, design: .serif)).foregroundStyle(Color.ink.opacity(0.72)).accessibilityHidden(true)
-                    if let aside = card.aside, !aside.isEmpty { Text(aside).font(.custom("DayNote-Regular", size: 19, relativeTo: .body)).lineSpacing(5).foregroundStyle(Color.ink.opacity(0.72)) }
+                    Text(card.by).font(.system(.footnote, design: .serif)).foregroundStyle(Color.ink.opacity(0.8))
+                    if let aside = card.aside, !aside.isEmpty { Text(aside).font(.custom("DayNote-Regular", size: 23, relativeTo: .body)).lineSpacing(5).foregroundStyle(Color.ink.opacity(0.85)).fixedSize(horizontal: false, vertical: true) }
                     Text("小毛 · 日帧").font(.system(.caption, design: .serif)).frame(maxWidth: .infinity, alignment: .trailing)
                     Divider()
                     if let fact = store.catalog.fact(day: day, preferences: store.archive.preferences) { Text("\(fact.name) · \(fact.kind.localizedKind)").font(.footnote) }
-                }.padding(16).foregroundStyle(Color.ink).environment(\.colorScheme, .light)
+                    }.padding(.horizontal, 14)
+                }.padding(.horizontal, 4).padding(.vertical, 16).foregroundStyle(Color.ink).environment(\.colorScheme, .light)
                     .environment(\.calendar, store.archive.preferences.calendar).environment(\.timeZone, store.archive.preferences.zone)
                     .background(.white, in: RoundedRectangle(cornerRadius: 7)).shadow(color: .black.opacity(0.15), radius: 3, y: 5)
                 HStack {
-                    Button { offset -= 1 } label: { Image(systemName: "chevron.left") }.accessibilityLabel("前一天")
-                    Spacer(); Button("今天") { offset = 0 }; Spacer()
-                    Button { offset += 1 } label: { Image(systemName: "chevron.right") }.accessibilityLabel("后一天")
+                    Button { offset -= 1 } label: { Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("前一天")
+                    Spacer(); Button { offset = 0 } label: { Text("今天").frame(minWidth: 58, minHeight: 44) }; Spacer()
+                    Button { offset += 1 } label: { Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("后一天")
                 }.buttonStyle(.bordered).padding(.horizontal, 12)
-            }.padding(16)
+            }.padding(.horizontal, 12).padding(.vertical, 12)
         }.background(Color.surface).foregroundStyle(Color.ink).navigationTitle("小毛日签").navigationBarTitleDisplayMode(.inline)
     }
     private func originalFont(_ card: DailyCard) -> Font {
@@ -68,7 +76,7 @@ struct DailyView: View {
 private struct WatercolorVerse: View {
     let card: DailyCard
     let language: String
-    private let paper = Color(red: 1, green: 0.985, blue: 0.95)
+    private let paper = Color.white
     private let cinnabar = Color(red: 0.72, green: 0.19, blue: 0.14)
     private var vertical: Bool { card.layout == "vertical" && language == "zh" && [4, 6].contains(card.art) }
     private var columns: [String] {
@@ -86,7 +94,7 @@ private struct WatercolorVerse: View {
                 VStack(alignment: .center, spacing: 9) {
                     let longest = max(columns.map(\.count).max() ?? 1, 1)
                     let lineRatio = (UIFont(name: "DayInk-Regular", size: 22)?.lineHeight ?? 27) / 22
-                    let fontSize = min(24, size.height * 0.68 / (CGFloat(longest) * lineRatio))
+                    let fontSize = min(29, size.height * 0.79 / (CGFloat(longest) * lineRatio))
                     HStack(alignment: .top, spacing: 10) {
                         ForEach(Array(columns.reversed().enumerated()), id: \.offset) { _, line in
                             VStack(spacing: 0) {
@@ -98,8 +106,8 @@ private struct WatercolorVerse: View {
                     }
                     seal(fontSize: max(10, fontSize * 0.58))
                 }.foregroundStyle(Color.ink)
-                    .frame(width: size.width * 0.39, height: size.height * 0.9, alignment: .top)
-                    .padding(.top, size.height * 0.08)
+                    .frame(width: size.width * 0.39, height: size.height * 0.95, alignment: .top)
+                    .padding(.top, size.height * 0.035)
             } else {
                 let bottom = card.layout == "bottom"
                 let english = language == "en"
@@ -108,11 +116,11 @@ private struct WatercolorVerse: View {
                     .frame(maxHeight: .infinity, alignment: bottom ? .bottom : .top)
                 VStack(alignment: .leading, spacing: 7) {
                     if english {
-                        Text(card.en).font(.custom("DayLatin-Regular", fixedSize: min(23, size.width * 0.073))).lineSpacing(2)
+                        Text(card.en).font(.custom("DayLatin-Regular", fixedSize: min(28, size.width * 0.078))).lineSpacing(3)
                     } else {
-                        Text(card.zh).font(.custom([0, 2].contains(card.art) ? "DayInk-Regular" : "DayNote-Regular", fixedSize: min(25, size.width * 0.078))).lineSpacing(4)
+                        Text(card.zh).font(.custom([0, 2].contains(card.art) ? "DayInk-Regular" : "DayNote-Regular", fixedSize: min(30, size.width * 0.084))).lineSpacing(5)
                     }
-                    seal(fontSize: 10)
+                    seal(fontSize: 12)
                 }.foregroundStyle(Color.ink).minimumScaleFactor(0.75)
                     .padding(.horizontal, size.width * 0.055).padding(.vertical, size.height * 0.065)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: bottom ? .bottomLeading : .topLeading)

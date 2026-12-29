@@ -13,10 +13,10 @@ struct DayEntry: TimelineEntry {
         return CivilDay(date: date, zone: archive.preferences.zone)
         #endif
     }
-    var event: FrameEvent? { archive.events.sorted { a, b in
-        if a.pinned != b.pinned { return a.pinned }
-        return abs((try? a.describe(today: day).days) ?? 0) < abs((try? b.describe(today: day).days) ?? 0)
-    }.first }
+    var event: FrameEvent? {
+        let current = day
+        return archive.events.min { $0.precedes($1, today: current) }
+    }
 }
 struct DayProvider: TimelineProvider {
     func placeholder(in context: Context) -> DayEntry {
@@ -56,6 +56,8 @@ struct DayProvider: TimelineProvider {
 
 struct FrameWidgetView: View {
     @Environment(\.widgetFamily) private var widgetFamily
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let entry: DayEntry
     #if FRAMEDATE_HOST
     var previewFamily: WidgetFamily? = nil
@@ -63,51 +65,143 @@ struct FrameWidgetView: View {
     #else
     private var family: WidgetFamily { widgetFamily }
     #endif
+    private var dark: Bool { scheme == .dark }
+    private var surface: Color {
+        dark ? Color(red: 0.13, green: 0.15, blue: 0.18) : Color(red: 0.91, green: 0.925, blue: 0.94)
+    }
+    private var ink: Color {
+        dark ? Color(red: 0.96, green: 0.97, blue: 0.98) : Color(red: 0.095, green: 0.12, blue: 0.15)
+    }
+    private var muted: Color { ink.opacity(dark ? 0.77 : 0.68) }
+    private var cinnabar: Color { dark ? Color(red: 1, green: 0.57, blue: 0.38) : Color(red: 0.77, green: 0.25, blue: 0.12) }
+    private var privacy: Bool { entry.archive.preferences.privacy }
+
     var body: some View {
-        HStack(spacing: 13) {
-            VStack(alignment: .leading, spacing: 7) {
-                Text("日帧 · \(entry.day.text)").font(.caption2).foregroundStyle(.secondary)
-                if let event = entry.event {
-                    Text(entry.archive.preferences.privacy ? "私人日子" : event.title).font(.headline).lineLimit(2)
+        let event = entry.event
+        GeometryReader { proxy in
+            let w = proxy.size.width
+            let h = proxy.size.height
+            let medium = family == .systemMedium
+            let left = medium ? floor(w * (typeSize.isAccessibilitySize ? 0.49 : 0.426)) : w
+            HStack(alignment: .center, spacing: 8) {
+                if let event {
                     let days = (try? event.describe(today: entry.day).days) ?? 0
-                    Text(days == 0 ? "今天" : "\(abs(days))").font(.system(size: family == .systemSmall ? 37 : 44, weight: .light, design: .monospaced)).minimumScaleFactor(0.6)
-                    Text(days == 0 ? "就是这个日子" : days > 0 ? "天后见" : "天已过去").font(.caption).foregroundStyle(.secondary)
-                } else {
-                    Image(systemName: entry.unavailable ? "lock" : "calendar.badge.plus").font(.largeTitle)
-                    Text(entry.unavailable ? "请打开日帧检查数据" : "打开日帧，添加日子").font(.caption)
-                }
-                Spacer(minLength: 0)
-                Text(entry.date, style: .time).font(.system(size: 9)).foregroundStyle(.tertiary)
-            }.frame(maxWidth: .infinity, alignment: .leading)
-            if family == .systemMedium {
-                if entry.archive.preferences.privacy {
-                    Image(systemName: "lock.fill").foregroundStyle(.secondary).frame(maxWidth: .infinity)
-                } else {
-                    let card = entry.catalog.choose(day: entry.day, archive: entry.archive)
-                    VStack(alignment: .leading, spacing: 5) {
-                        if let event = entry.event, let days = try? event.describe(today: entry.day).days, days == 0 || days == 1 || entry.archive.preferences.widgetPhoto == true {
-                            if event.category != "工作", let bytes = event.photo, let photo = UIImage(data: bytes) { Image(uiImage: photo).resizable().scaledToFill().frame(height: 86).clipped().clipShape(RoundedRectangle(cornerRadius: 8)) }
-                            Text(event.title).font(.headline).lineLimit(2)
-                            Text(event.date).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    countdown(event, days: days, height: h)
+                        .frame(width: left, height: h, alignment: .leading)
+                    if medium {
+                        if privacy {
+                            Image(systemName: "lock.fill").font(.title).foregroundStyle(muted)
+                                .frame(maxWidth: .infinity).accessibilityLabel("隐私模式")
+                        } else if days == 0 || days == 1 || entry.archive.preferences.widgetPhoto == true {
+                            eventFace(event, days: days, height: h)
+                                .frame(maxWidth: .infinity)
                         } else {
-                            if let image = Artwork.image(card.art) { Image(uiImage: image).resizable().aspectRatio(1.5, contentMode: .fit).frame(maxHeight: 78) }
-                            Text(card.text(entry.archive.preferences.language)).font(.system(size: 12, design: .serif)).lineLimit(3)
-                            if entry.archive.preferences.language == "zh", let original = card.distinctOriginal {
-                                Text(original).font(.system(size: 10, design: .serif)).italic().lineLimit(2)
-                                    .environment(\.layoutDirection, card.originalIsRTL ? .rightToLeft : .leftToRight)
-                            }
-                            Text(card.by).font(.system(size: 8)).foregroundStyle(.secondary).lineLimit(1)
+                            illustratedDay(width: max(1, w - left - 8), height: h)
                         }
-                    }.frame(maxWidth: .infinity)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 9) {
+                        Image(systemName: entry.unavailable ? "lock" : "calendar.badge.plus")
+                            .font(.title2).foregroundStyle(cinnabar)
+                        Text(entry.unavailable ? "请打开日帧检查数据" : "打开日帧，添加日子")
+                            .font(.subheadline.weight(.medium)).minimumScaleFactor(0.78)
+                    }.frame(width: left, alignment: .leading)
+                    if medium && !entry.unavailable && !privacy {
+                        illustratedDay(width: max(1, w - left - 8), height: h)
+                    }
+                }
+            }.frame(width: w, height: h, alignment: .leading)
+        }
+        .foregroundStyle(ink)
+        #if FRAMEDATE_HOST && FRAMEDATE_CAPTURE && targetEnvironment(simulator)
+        .background(surface)
+        #else
+        .containerBackground(surface, for: .widget)
+        .widgetURL(event.map { URL(string: "framedate://event/\($0.id.uuidString)")! } ?? URL(string: "framedate://home")!)
+        #endif
+    }
+
+    private func countdown(_ event: FrameEvent, days: Int, height: CGFloat) -> some View {
+        let title = privacy ? "私人日子" : event.title
+        let date = entry.day
+        let dayLabel = "\(date.month)月\(date.day)日"
+        let size = min(54, height * 0.39)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Capsule().fill(cinnabar).frame(width: 11, height: 3).widgetAccentable()
+                Text(dayLabel).font(.system(size: 12, weight: .medium, design: .rounded))
+                    .monospacedDigit().foregroundStyle(muted)
+                if privacy { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(muted) }
+            }
+            .padding(.top, 2)
+            Spacer(minLength: 3)
+            Text(title).font(.system(size: typeSize.isAccessibilitySize ? 21 : 18, weight: .semibold))
+                .lineLimit(2).minimumScaleFactor(0.74).allowsTightening(true)
+            Spacer(minLength: 2)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(days == 0 ? "今天" : "\(abs(days))")
+                    .font(.system(size: days == 0 ? size * 0.72 : size, weight: .light, design: .rounded))
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.40)
+                if days != 0 {
+                    Text(days > 0 ? "天后" : "天前").font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(muted).fixedSize()
                 }
             }
+            if height >= 118 && !typeSize.isAccessibilitySize {
+                Spacer(minLength: 2)
+                HStack(alignment: .bottom, spacing: 3) {
+                    let marker = min(20, max(days, 0))
+                    ForEach(0...20, id: \.self) { index in
+                        Capsule().fill(index == marker ? cinnabar : ink.opacity(index % 5 == 0 ? 0.40 : 0.21))
+                            .frame(width: index == marker ? 2 : 1, height: index == marker ? 10 : (index % 5 == 0 ? 8 : 4))
+                    }
+                }.padding(.bottom, 3).accessibilityHidden(true)
+            }
         }
-        #if FRAMEDATE_HOST && FRAMEDATE_CAPTURE && targetEnvironment(simulator)
-        .background(Color(red: 0.91, green: 0.925, blue: 0.94))
-        #else
-        .containerBackground(Color(red: 0.91, green: 0.925, blue: 0.94), for: .widget)
-            .widgetURL(entry.event.map { URL(string: "framedate://event/\($0.id.uuidString)")! } ?? URL(string: "framedate://home")!)
-        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(dayLabel)，\(title)，\(days == 0 ? "就是今天" : (days > 0 ? "还有" : "已过") + String(abs(days)) + "天")")
+    }
+
+    @ViewBuilder private func eventFace(_ event: FrameEvent, days: Int, height: CGFloat) -> some View {
+        if event.category != "工作", let data = event.photo, let image = UIImage(data: data) {
+            RevealingPhoto(image: image, days: days, compact: true)
+                .frame(height: height).clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        } else {
+            VStack(alignment: .trailing, spacing: 10) {
+                Image(systemName: event.category == "工作" ? "briefcase" : "calendar")
+                    .font(.title2).foregroundStyle(cinnabar)
+                Text(event.date).font(.system(.subheadline, design: .rounded)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(event.category).font(.caption).foregroundStyle(muted)
+            }.frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private func illustratedDay(width: CGFloat, height: CGFloat) -> some View {
+        let card = entry.catalog.choose(day: entry.day, archive: entry.archive)
+        let language = entry.archive.preferences.language
+        let verse = card.text(language)
+        let showAuthor = card.by != "日帧"
+        let artHeight = max(40, height - (showAuthor ? 49 : 38))
+        return VStack(alignment: .leading, spacing: 2) {
+            if let art = Artwork.image(card.art, compact: true) {
+                ZStack {
+                    if dark {
+                        Ellipse().fill(RadialGradient(colors: [.white.opacity(0.31), .clear], center: .center,
+                                                     startRadius: 0, endRadius: width * 0.47))
+                    }
+                    WatercolorArt(image: art)
+                        .scaleEffect(1.12, anchor: .bottom)
+                }.frame(width: width, height: artHeight)
+            }
+            Text(verse).font(.system(size: typeSize.isAccessibilitySize ? 16 : 14, weight: .medium, design: .serif))
+                .lineSpacing(1).lineLimit(2).minimumScaleFactor(0.78).allowsTightening(true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if showAuthor {
+                Text(card.by).font(.system(size: 10)).foregroundStyle(muted).lineLimit(1)
+            }
+        }.frame(width: width, height: height, alignment: .center)
+            .accessibilityElement(children: .ignore).accessibilityLabel("\(verse)，\(card.by)")
     }
 }
 
