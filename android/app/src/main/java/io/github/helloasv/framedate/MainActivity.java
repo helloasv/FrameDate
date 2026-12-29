@@ -154,41 +154,53 @@ public class MainActivity extends Activity {
   void home() {
     visibleScreen = "home";
     visibleSignature = dateSignature();
+    LocalDate today = store.today();
+    ArrayList<JSONObject> list = store.events();
     shell(
-        store
-            .today()
-            .format(DateTimeFormatter.ofPattern("dd MMM", en ? Locale.UK : Locale.CHINA))
-            .toUpperCase());
-    page.addView(
-        text(
-            store.today().getYear()
-                + "  ·  "
-                + regionLabel(catalog.region(store))
-                + "  ·  "
-                + store.zone(),
-            12,
-            MUTED));
+        list.isEmpty()
+            ? t("日帧", "FrameDate")
+            : today.format(
+                DateTimeFormatter.ofPattern(
+                    en ? "dd MMM" : "M月d日", en ? Locale.UK : Locale.CHINA)));
+    TextView title = (TextView) page.getChildAt(0);
+    page.removeView(title);
     LinearLayout nav = new LinearLayout(this);
-    page.addView(nav);
-    for (String label : new String[] {t("日签", "Daily card"), t("设置", "Settings"), "＋"}) {
-      TextView b = text(label, 16, RED);
-      b.setPadding(dp(14), dp(12), dp(14), dp(12));
-      nav.addView(b);
+    nav.setGravity(Gravity.CENTER_VERTICAL);
+    nav.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+    page.addView(nav, 0);
+    for (String label : new String[] {t("日签", "Daily card"), t("设置", "Settings")}) {
+      TextView b = text(label, 14, INK);
+      b.setGravity(Gravity.CENTER);
+      b.setPadding(dp(16), dp(11), dp(16), dp(11));
+      b.setMinHeight(dp(44));
+      b.setBackground(surface(0xfff5f7f8, 22));
+      b.setElevation(dp(3));
+      LinearLayout.LayoutParams param = new LinearLayout.LayoutParams(-2, -2);
+      param.setMarginStart(dp(10));
+      nav.addView(b, param);
       b.setOnClickListener(
           v -> {
-            if (label.equals("＋")) edit(null);
-            else if (label.equals(t("日签", "Daily card"))) daily(store.today());
+            if (label.equals(t("日签", "Daily card"))) daily(store.today());
             else settings();
           });
     }
-    JSONObject day = catalog.day(store, store.today());
-    if (day != null)
-      page.addView(text(day.optString("name") + " · " + day.optString("kind"), 14, RED));
-    ArrayList<JSONObject> list = store.events();
+    String region = regionLabel(catalog.region(store));
     if (list.isEmpty()) {
-      button(page, t("留住一个值得期待的日子", "Keep a day worth looking forward to"), () -> edit(null));
-      page.addView(
-          text(t("所有日子与照片只存于此设备。", "Your days and photos stay on this device."), 14, MUTED));
+      DailyArt todayCard = new DailyArt(this, catalog.select(store, today), today);
+      todayCard.setOnClickListener(v -> daily(today));
+      LinearLayout.LayoutParams artParams = new LinearLayout.LayoutParams(-1, dp(490));
+      artParams.setMargins(0, dp(23), 0, dp(12));
+      page.addView(todayCard, artParams);
+    } else {
+      page.addView(text(today.getYear() + "  ·  " + region + "  ·  " + store.zone(), 12, MUTED));
+      JSONObject day = catalog.day(store, today);
+      if (day != null)
+        page.addView(
+            text(
+                day.optString("name")
+                    + ("workday".equals(day.optString("kind")) ? t(" · 补班", " · Working day") : ""),
+                14,
+                RED));
     }
     for (int i = 0; i < list.size(); i++) {
       JSONObject event = list.get(i);
@@ -238,6 +250,16 @@ public class MainActivity extends Activity {
       card.setOnClickListener(v -> detail(event));
     }
     button(page, t("＋ 新建日子", "＋ Add a day"), () -> edit(null));
+    if (list.isEmpty()) {
+      TextView create = (TextView) page.getChildAt(page.getChildCount() - 1);
+      create.setBackground(surface(INK, 24));
+      create.setTextColor(Color.WHITE);
+      create.setMinHeight(dp(48));
+      TextView privacy =
+          text(t("日子和照片只留在你的设备上", "Your days and photos stay on this device"), 12, MUTED);
+      privacy.setGravity(Gravity.CENTER);
+      page.addView(privacy);
+    }
   }
 
   Bitmap photo(JSONObject e) {
@@ -620,11 +642,20 @@ public class MainActivity extends Activity {
     button(page, t("‹ 返回", "‹ Back"), this::home);
     JSONObject c = catalog.select(store, d);
     page.addView(new DailyArt(this, c, d), new LinearLayout.LayoutParams(-1, dp(490)));
-    LinearLayout nav = column();
+    LinearLayout nav = new LinearLayout(this);
     page.addView(nav);
     button(nav, t("前一天", "Previous day"), () -> daily(d.minusDays(1)));
     button(nav, t("今天", "Today"), () -> daily(store.today()));
     button(nav, t("后一天", "Next day"), () -> daily(d.plusDays(1)));
+    for (int i = 0; i < nav.getChildCount(); i++) {
+      TextView item = (TextView) nav.getChildAt(i);
+      LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, 1);
+      layout.setMargins(dp(3), dp(12), dp(3), dp(4));
+      item.setLayoutParams(layout);
+      item.setPadding(dp(2), dp(12), dp(2), dp(12));
+      item.setMinHeight(dp(44));
+      item.setTextSize(13);
+    }
   }
 
   static byte[] read(InputStream in, int max) throws IOException {
@@ -1006,18 +1037,34 @@ public class MainActivity extends Activity {
       canvas.translate((getWidth() - 340 * scale) / 2, 0);
       canvas.scale(scale, scale);
       paint.setShader(null);
-      paint.setColor(0xfffffdf9);
+      paint.setColor(Color.WHITE);
       canvas.drawRoundRect(0, 0, 340, 490, 7, 7, paint);
       paint.setColor(INK);
       paint.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+      paint.setTextSize(16);
+      canvas.drawText(t("小毛日签", "Xiaomao"), 23, 34, paint);
+      paint.setTextSize(12);
+      paint.setTypeface(Typeface.create("serif", Typeface.ITALIC));
+      paint.setColor(0xff776e5f);
+      canvas.drawText("FrameDate", 23, 54, paint);
+      JSONObject fact = catalog.day(store, day);
+      String topic = fact == null ? regionLabel(catalog.region(store)) : fact.optString("name");
+      horizontal(canvas, topic, new RectF(23, 77, 184, 127), 13, 0xffa73628, Typeface.SERIF);
+      paint.setColor(INK);
       paint.setTextSize(13);
+      paint.setTypeface(Typeface.SERIF);
       String month = day.format(DateTimeFormatter.ofPattern("MMMM", Locale.UK)).toUpperCase();
       canvas.drawText(month, 317 - paint.measureText(month), 32, paint);
       paint.setTextSize(65);
       String date = Integer.toString(day.getDayOfMonth());
       canvas.drawText(date, 317 - paint.measureText(date), 96, paint);
       paint.setTextSize(12);
-      String year = day.getYear() + " · " + day.getDayOfWeek().toString().substring(0, 3);
+      String year =
+          day.getYear()
+              + " · "
+              + (en
+                  ? day.getDayOfWeek().toString().substring(0, 3)
+                  : day.format(DateTimeFormatter.ofPattern("EEEE", Locale.CHINA)));
       canvas.drawText(year, 317 - paint.measureText(year), 121, paint);
       if (art != null) canvas.drawBitmap(art, null, artBounds, paint);
 
@@ -1082,12 +1129,18 @@ public class MainActivity extends Activity {
       String source = card.optString("source");
       JSONObject sources = catalog.root.optJSONObject("sources");
       if (sources != null) source = sources.optString(source, source);
-      if (!source.isEmpty())
+      String imprint = Uri.parse(source).getHost();
+      if ("studio".equals(card.optString("source"))) imprint = t("日帧原创", "FrameDate Studio");
+      if ("tang".equals(card.optString("source"))) imprint = t("唐诗三百首", "Three Hundred Tang Poems");
+      paint.setColor(0xffded9d0);
+      paint.setStrokeWidth(.6f);
+      canvas.drawLine(23, 455, 317, 455, paint);
+      if (imprint != null)
         horizontal(
             canvas,
-            t("出处：", "Source: ") + source,
-            new RectF(23, 455, 317, 481),
-            9,
+            (imprint + "    /    " + day.toString().replace('-', '.')),
+            new RectF(23, 465, 317, 484),
+            10,
             MUTED,
             Typeface.create("sans-serif", Typeface.NORMAL));
       canvas.restore();

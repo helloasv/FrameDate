@@ -11,6 +11,8 @@ on:
       - 'tools/**'
       - 'tests/**'
       - 'package*.json'
+      - '!android/**/*.md'
+      - '!ios/**/*.md'
   pull_request:
   workflow_dispatch:
 permissions:
@@ -19,8 +21,23 @@ jobs:
   catalog:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    outputs:
+      check_ios: ${{ steps.scope.outputs.check_ios }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: scope
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: |
+          check_ios=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$PREVIOUS" = "$(git rev-parse HEAD^ 2>/dev/null)" ]; then
+            if git diff --quiet HEAD^ HEAD -- ios shared prototype/media tests/date-cases.json ':(exclude)ios/**/*.md' ':(exclude)ios/README.md'; then
+              check_ios=false
+            fi
+          fi
+          echo "check_ios=$check_ios" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,6 +75,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   ios:
+    needs: catalog
+    if: needs.catalog.outputs.check_ios == 'true'
     runs-on: macos-26
     timeout-minutes: 25
     env:

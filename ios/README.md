@@ -1,6 +1,6 @@
 # 日帧 iOS 原生应用
 
-SwiftUI，iOS 17+；Xcode 26+ / iOS 26 SDK，XcodeGen。无第三方运行时、账号或密钥。这里是可供 Mac 构建验证的源码，Windows 上没有运行 Swift、模拟器或真机验证。版本 0.1.0 (1)，未签名、未安装、未上架。
+SwiftUI，iOS 17+。使用 Xcode 26+、iOS 26 SDK 和 XcodeGen。版本 0.1.0 (1)。[GitHub macOS 构建与测试](https://github.com/helloasv/FrameDate/actions/runs/52456173286/job/162273819212) 已使用 Xcode 26.6 通过模拟器构建和 XCTest。生产签名、真机、TestFlight 和商店发行尚未验证。
 
 在 Mac 安装完整 Xcode 并完成首次启动，安装 XcodeGen（例如 `brew install xcodegen`）。在仓库根目录运行：
 
@@ -37,4 +37,4 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 日签选择顺序：当天地区标记、个人当天事件、次日考试、手选心情、天气、日期指定、everyday；同类按自 1970-01-01 的公历天数 floorMod。三个注册版式为 vertical（红印与竖题）、bottom（底部题签）、sky（图内天空文字区）。手动在线更新只请求公开 catalog JSON，限制 1 MB、验证后缓存；不会上传日期/照片，断网保留最近有效内容。天气支持手动选择，另有用户点击的北京/上海/伦敦/纽约 Open-Meteo 今明预报，仅匹配预报日期，手选优先。没有 GPS，远端可见城市坐标与 IP；标注 CC BY 4.0、非商业预览，发行前核对服务使用条件。
 
-Mac 后续验收：构建与共享 fixture 测试、断网首开、照片方向与大图、Dynamic Type/VoiceOver、CRUD 与导入取消/失败、损坏与未来文件保护、系统时区切换、跨午夜、隐私同步、D365/D0/正计时清晰度、小号/中号组件、通知权限与排程、文件满/恢复、release 体积。未执行的项目不能视为通过。
+真机验收包括断网首开、照片方向与大图、Dynamic Type/VoiceOver、CRUD 与导入取消/失败、损坏与未来文件保护、系统时区切换、跨午夜、隐私同步、D365/D0/正计时清晰度、小号/中号组件、通知权限与排程、文件满/恢复、release 体积。未执行的项目不能视为通过。
