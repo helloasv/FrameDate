@@ -42,3 +42,5 @@
 /ios/Widget/Info.plist
 /ios/**/*.entitlements
 __pycache__/
+/ios/capture.generated.json
+/ios/results/

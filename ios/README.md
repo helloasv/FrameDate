@@ -13,6 +13,17 @@ xcodebuild -project FrameDate.xcodeproj -scheme FrameDate -configuration Debug -
 
 测试设备名以 `xcrun simctl list devices available` 为准。CI 执行同一 `xcodegen generate` / build / test 命令；测试用的启动模拟器必须已安装。不要以无签名模拟器构建代表设备安装或通知/小组件通过。
 
+### 双机截图与设备编译
+
+在 GitHub Actions 的 [Native iPhone screens](../.github/workflows/iphone.yml) 选择 Run workflow。两台独立的临时模拟器优先选择同一系统上的 iPhone 17 和 17 Pro Max，缺少时尝试 16 系列。以两份 `device.txt` 核实型号、系统、提交和 Xcode 版本。截图只保留 7 天，评审前下载并核对 SHA-256。
+
+- `iphone-*-native` 内的 `home.png`、`daily.png` 分别是主界面和日签。`widget-preview.png` 是应用内承载同一 SwiftUI 视图的样式检查，边距、圆角与尺寸为近似值。
+- `iphone-*-springboard` 保存主屏截图、XCTest 附件和控件树。检查截图中是否已退出编辑、组件是否显示实际事件、文字或图片有无截断。仅有附件、测试通过或屏幕上出现应用图标都不足以证明组件显示成功。
+- 截图工程只在 CI 临时生成。主应用与 Widget 各自加载样例，使用上海时区的 2027 年 2 月 6 日、虚构事件和随包素材。此流程不验证签名设备的 App Group 同步、真实通知或跨日刷新。禁止把截图构建交付给测试用户。
+- 正常工程仍由 `project.yml` 生成。[Mobile and catalog](../.github/workflows/mobile.yml) 单独编译通用 iOS 设备的未签名 Release，核对应用和扩展的日签资料和截图代码标识。这个产物无法直接安装或上传。
+
+### 开发者配置
+
 用 Xcode 正常打开生成的 `FrameDate.xcodeproj`，选择 FrameDate scheme。设备验证需为应用与 Widget 扩展选择同一 Team、注册以下标识，并在两个 Target 启用 App Groups：
 
 - 应用 `io.github.helloasv.FrameDate`

@@ -1,7 +1,7 @@
 #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
 import Foundation
 
-/// Bundled, fictional data used only by the dedicated simulator capture build.
+/// Fictional data included only by the dedicated simulator capture spec.
 enum CaptureFixture {
     static let today = try! CivilDay("2027-02-06")
     static let date = today.date(in: TimeZone(identifier: "Asia/Shanghai")!)

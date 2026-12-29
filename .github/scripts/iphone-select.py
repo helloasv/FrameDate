@@ -16,6 +16,5 @@ for key in runtimes:
             print(phone, key, flush=True)
             with open(os.environ["GITHUB_ENV"], "a") as env:
                 print(f"DEVICE={names[phone]}\nMODEL={phone}\nRUNTIME={key}", file=env)
-            subprocess.run(["xcrun", "simctl", "boot", names[phone]], check=True)
             sys.exit(0)
 sys.exit("No matched iPhone 17 or 16 simulator pair installed")

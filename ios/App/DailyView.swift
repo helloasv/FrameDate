@@ -13,7 +13,9 @@ struct DailyView: View {
                         Text("小毛日签").font(.system(.caption, design: .serif)).foregroundStyle(Color.ink.opacity(0.65))
                         Spacer()
                         VStack(alignment: .trailing) {
-                            Text(day.date(in: store.archive.preferences.zone), format: .dateTime.month(.wide)).font(.system(.caption, design: .serif))
+                            Text(day.date(in: store.archive.preferences.zone), format: .dateTime.month(.wide))
+                                .environment(\.locale, Locale(identifier: store.archive.preferences.language == "en" ? "en_US" : "zh_Hans_CN"))
+                                .font(.system(.caption, design: .serif))
                             Text("\(day.day)").font(.system(size: 76, weight: .light, design: .serif))
                             Text(day.text).font(.caption2.monospaced())
                         }

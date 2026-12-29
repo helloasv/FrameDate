@@ -14,8 +14,7 @@ on:
       - '!android/**/*.md'
       - '!ios/**/*.md'
       - '!ios/CaptureTests/**'
-      - '!ios/App/CaptureWidgetsView.swift'
-      - '!ios/Shared/CaptureFixture.swift'
+      - '!ios/CaptureSupport/**'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -124,10 +123,7 @@ jobs:
           app="$RUNNER_TEMP/Release/Build/Products/Release-iphoneos/FrameDate.app"
           for bundle in "$app" "$app/PlugIns/FrameDateWidget.appex"; do
             executable=$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")
-            if grep -aqE 'CaptureFixture|FrameDateWidgets|FrameDateDaily' "$bundle/$executable"; then
-              echo "Unexpected simulator code in $executable" >&2
-              exit 1
-            fi
+            python3 ../.github/scripts/check-ios-release.py "$bundle/$executable"
             cmp "$bundle/catalog.json" ../shared/catalog.json
             shasum -a 256 "$bundle/$executable"
           done

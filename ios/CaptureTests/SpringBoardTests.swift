@@ -15,8 +15,8 @@ final class SpringBoardTests: XCTestCase {
     override func setUp() {
         super.setUp()
         continueAfterFailure = false
-        executionTimeAllowance = 100
-        deadline = Date().addingTimeInterval(85)
+        executionTimeAllowance = 720
+        deadline = Date().addingTimeInterval(600)
     }
 
     override func tearDown() {
@@ -34,19 +34,22 @@ final class SpringBoardTests: XCTestCase {
         guard springboard.wait(for: .runningForeground, timeout: 5) else {
             throw CaptureError.unavailable("SpringBoard did not become foreground")
         }
-        record("home-before-placement")
+        screenshot("home-before-placement")
 
         try place(.medium)
         finishEditing()
-        record("medium-after-placement")
+        screenshot("medium-after-placement")
         guard app.state != .runningForeground else {
             throw CaptureError.unavailable("The widget opened the app instead of remaining on Home")
         }
         recordPopulation("medium")
         screenshot("home-widget-medium")
+        if stage == "medium-placed-via-icon", let candidate = icon(), candidate.frame.width < 125 {
+            throw CaptureError.unavailable("The original icon is still present after size conversion")
+        }
 
         // A failed optional small attempt must never discard the medium evidence.
-        if remaining > 25 {
+        if stage == "medium-placed-via-gallery", remaining > 240 {
             do {
                 try place(.small)
                 finishEditing()
@@ -58,7 +61,7 @@ final class SpringBoardTests: XCTestCase {
                 note("optional-small-result", String(describing: error))
             }
         } else {
-            note("optional-small-result", "Skipped: preserving the per-device time budget")
+            note("optional-small-result", "Skipped: the medium widget replaced the icon, or the remaining budget is too short")
         }
     }
 
@@ -76,22 +79,25 @@ final class SpringBoardTests: XCTestCase {
 
     private func place(_ size: Size) throws {
         guard remaining > 12 else { throw CaptureError.unavailable("Placement time budget exhausted") }
-        stage = "\(size.rawValue)-opening-gallery"
-        do {
-            try openGallery()
-            try selectWidget(size)
-        } catch {
-            record("\(size.rawValue)-gallery-unavailable")
-            // iOS 18+ can convert the app icon directly through its size menu.
-            XCUIDevice.shared.press(.home)
-            try convertIcon(size)
+        stage = "\(size.rawValue)-opening-menu"
+        guard let appIcon = icon() else { throw CaptureError.unavailable("App icon missing on current Home page") }
+        appIcon.press(forDuration: 1.2)
+        let labels = size == .medium
+            ? ["Medium-sized widget", "Medium", "Medium Widget", "Medium widget", "中号", "中型", "中型小组件"]
+            : ["Small", "Small Widget", "Small widget", "小号", "小型", "小型小组件"]
+        if let family = button(labels, timeout: 8), family.isEnabled {
+            family.tap()
+            stage = "\(size.rawValue)-placed-via-icon"
+            note("\(size.rawValue)-placement-method", "App icon conversion: \(size.rawValue)")
+            return
         }
+        record("icon-context-menu")
+        stage = "\(size.rawValue)-opening-gallery"
+        try openGallery()
+        try selectWidget(size)
     }
 
     private func openGallery() throws {
-        guard let appIcon = icon() else { throw CaptureError.unavailable("App icon missing on current Home page") }
-        appIcon.press(forDuration: 1.2)
-        record("icon-context-menu")
         guard let edit = button(["Edit Home Screen", "编辑主屏幕", "編輯主畫面"]) else {
             throw CaptureError.unavailable("Edit Home Screen menu item missing")
         }
@@ -112,9 +118,10 @@ final class SpringBoardTests: XCTestCase {
         }
         search.tap()
         search.typeText("日帧")
-        let result = springboard.descendants(matching: .any)
+        // The underlying Home icon has the same label as the visible search result.
+        let result = springboard.cells
             .matching(NSPredicate(format: "label IN %@", widgetNames)).firstMatch
-        guard result.waitForExistence(timeout: min(5, remaining)), result.isHittable else {
+        guard result.waitForExistence(timeout: min(12, remaining)), result.isHittable else {
             throw CaptureError.unavailable("日帧 widget search result missing")
         }
         result.tap()
@@ -147,36 +154,19 @@ final class SpringBoardTests: XCTestCase {
         note("\(size.rawValue)-placement-method", "Widget gallery: \(size.rawValue)")
     }
 
-    private func convertIcon(_ size: Size) throws {
-        guard remaining > 7, let appIcon = icon() else {
-            throw CaptureError.unavailable("Icon conversion fallback unavailable")
-        }
-        appIcon.press(forDuration: 1.2)
-        record("\(size.rawValue)-conversion-menu")
-        let labels = size == .medium
-            ? ["Medium", "Medium Widget", "Medium widget", "中号", "中型", "中型小组件"]
-            : ["Small", "Small Widget", "Small widget", "小号", "小型", "小型小组件"]
-        guard let family = button(labels, timeout: 2) else {
-            throw CaptureError.unavailable("No labelled \(size.rawValue) icon conversion control; see SpringBoard hierarchy")
-        }
-        family.tap()
-        stage = "\(size.rawValue)-placed-via-icon"
-        note("\(size.rawValue)-placement-method", "App icon conversion: \(size.rawValue)")
-    }
-
     private func finishEditing() {
         // Two passes handle a remaining gallery sheet followed by Home editing.
         for _ in 0..<2 {
             if let done = button(["Done", "完成"], timeout: 1) { done.tap() }
             else { break }
         }
-        XCUIDevice.shared.press(.home)
+        // Pressing Home again here could jump to the first page, away from our widget.
     }
 
     private func recordPopulation(_ size: String) {
         let title = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "去海边看日出")).firstMatch
-        let exposed = title.waitForExistence(timeout: min(5, remaining))
+        let exposed = title.waitForExistence(timeout: min(20, remaining))
         note("\(size)-population-accessibility", exposed
              ? "SpringBoard exposes the seeded event title 去海边看日出."
              : "SpringBoard does not expose the seeded title. Inspect the actual Home screenshot; population is not asserted by accessibility.")

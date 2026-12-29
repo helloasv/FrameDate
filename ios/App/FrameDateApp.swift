@@ -60,7 +60,9 @@ struct HomeView: View {
                 VStack(spacing: 23) {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(store.today.date(in: store.archive.preferences.zone), format: .dateTime.day().month(.abbreviated)).font(.system(size: 26, weight: .bold))
+                            Text(store.today.date(in: store.archive.preferences.zone), format: .dateTime.day().month(.abbreviated))
+                                .environment(\.locale, Locale(identifier: "zh_Hans_CN"))
+                                .font(.system(size: 26, weight: .bold))
                             Text(store.today.text).font(.caption.monospaced()).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -72,7 +74,8 @@ struct HomeView: View {
                         NavigationLink { SettingsView() } label: { Image(systemName: "ellipsis").padding(12) }.modifier(RaisedButton()).accessibilityLabel("设置")
                         Button { adding = true } label: { Image(systemName: "plus").padding(12) }.modifier(RaisedButton()).accessibilityLabel("添加日子")
                     }
-                    if let event = store.events.first {
+                    let events = store.events
+                    if let event = events.first {
                         NavigationLink { EventDetail(eventID: event.id) } label: { EventHero(event: event, today: store.today, privacy: store.archive.preferences.privacy) }.buttonStyle(.plain)
                     } else {
                         VStack(spacing: 14) {
@@ -83,7 +86,9 @@ struct HomeView: View {
                         }.frame(maxWidth: .infinity).modifier(Raised())
                     }
                     Picker("分类", selection: $category) { ForEach(["全部", "工作", "纪念日", "倒计时"], id: \.self) { Text($0) } }.pickerStyle(.segmented)
-                    ForEach(store.events.filter { category == "全部" || $0.category == category }) { event in
+                    // The cover already links to this event. Keep all category filters complete.
+                    let rows = category == "全部" ? Array(events.dropFirst()) : events.filter { $0.category == category }
+                    ForEach(rows) { event in
                         NavigationLink { EventDetail(eventID: event.id) } label: { EventRow(event: event, today: store.today, privacy: store.archive.preferences.privacy) }.buttonStyle(.plain)
                     }
                     if let fact = store.catalog.fact(day: store.today, preferences: store.archive.preferences) {

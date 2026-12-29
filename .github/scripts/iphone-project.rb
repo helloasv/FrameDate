@@ -5,6 +5,8 @@ require 'json'
 # the second copy of the widget view live in this CI-only simulator spec.
 project = YAML.load_file('project.yml')
 app = project['targets']['FrameDate']
+app['sources'] << { 'path' => 'CaptureSupport' }
+project['targets']['FrameDateWidget']['sources'] << { 'path' => 'CaptureSupport/CaptureFixture.swift' }
 app['sources'] << { 'path' => 'Widget/FrameDateWidget.swift' }
 app['settings']['base']['SWIFT_ACTIVE_COMPILATION_CONDITIONS'] = '$(inherited) FRAMEDATE_CAPTURE FRAMEDATE_HOST'
 project['targets']['FrameDateWidget']['settings']['base']['SWIFT_ACTIVE_COMPILATION_CONDITIONS'] = '$(inherited) FRAMEDATE_CAPTURE'

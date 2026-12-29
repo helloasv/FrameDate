@@ -29,7 +29,8 @@ struct DayProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) { completion(entry(at: Date())) }
     private func entry(at date: Date) -> DayEntry {
         #if FRAMEDATE_CAPTURE && targetEnvironment(simulator)
-        return DayEntry(date: CaptureFixture.date, archive: CaptureFixture.archive, catalog: CaptureFixture.catalog, unavailable: false)
+        // WidgetKit needs an active entry now, even when the illustrated day is in the future.
+        return DayEntry(date: date, archive: CaptureFixture.archive, catalog: CaptureFixture.catalog, unavailable: false)
         #else
         do { return DayEntry(date: date, archive: try LocalFiles.read(), catalog: Catalog.load(), unavailable: false) }
         catch { return DayEntry(date: date, archive: Archive(), catalog: Catalog.load(), unavailable: true) }
