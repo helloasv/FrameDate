@@ -60,8 +60,27 @@ jobs:
             local name=$1
             shift
             xcrun simctl launch --terminate-running-process "$DEVICE" io.github.helloasv.FrameDate -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN "$@"
-            sleep 14
-            xcrun simctl io "$DEVICE" screenshot "results/native/$name.png"
+            # A busy CoreSimulator may still show its white launch frame after
+            # the process starts. A sample screen contains a detailed painting.
+            # Blank captures were 76–90 kB, versus >1 MB for complete frames.
+            for attempt in {1..12}; do
+              sleep 12
+              frame="$RUNNER_TEMP/$name-$attempt.png"
+              xcrun simctl io "$DEVICE" screenshot "$frame"
+              bytes=$(wc -c < "$frame")
+              if [ "$bytes" -lt 400000 ]; then
+                echo "Waiting for $name to render ($bytes bytes)"
+                continue
+              fi
+              if [ "$name" != home ] && cmp -s "$frame" results/native/home.png; then
+                echo "Waiting for requested route $name"
+                continue
+              fi
+              cp "$frame" "results/native/$name.png"
+              return 0
+            done
+            echo "No fully rendered frame for $name" >&2
+            return 1
           }
           capture home
           capture daily -FrameDateDaily
